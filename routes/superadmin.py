@@ -133,7 +133,7 @@ def update_tenant(slug):
         if 'name' in data:
             tenant.name = data['name']
         if 'admin_email' in data and data['admin_email']:
-            tenant.admin_email = data['admin_email']
+            tenant.admin_email = data['admin_email'].lower().strip()
         if 'db_url' in data and data['db_url']:
             tenant.db_url = data['db_url']
         session.commit()
@@ -153,7 +153,7 @@ def reset_tenant_admin_password(slug):
 
     data = request.get_json() or {}
     new_password = data.get('new_password', '').strip()
-    admin_email  = data.get('admin_email', '').strip()
+    admin_email  = data.get('admin_email', '').lower().strip()
 
     if not new_password or len(new_password) < 6:
         return jsonify({'error': 'Password must be at least 6 characters'}), 400
