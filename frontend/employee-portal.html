@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRMS — Employee Self-Service Portal</title>
+  <link rel="stylesheet" href="/css/main.css?v=5">
+</head>
+<body>
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon" id="sidebarLogoIcon">
+        <img id="sidebarLogoImg" src="" alt="logo" style="display:none;width:44px;height:44px;object-fit:cover;border-radius:4px;">
+        <span id="sidebarLogoEmoji">🏢</span>
+      </div>
+      <div class="sidebar-logo-text">
+        <h3 id="sidebarCompanyName">CloudEon Tech</h3>
+        <span>Employee Portal</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">My Dashboard</div>
+      <div class="sidebar-item active" data-section="home" onclick="showSection('home')"><span class="icon">🏠</span> Home</div>
+      <div class="sidebar-item" data-section="profile" onclick="showSection('profile')"><span class="icon">👤</span> My Profile</div>
+      <div class="sidebar-section-label">Payroll</div>
+      <div class="sidebar-item" data-section="payslips" onclick="showSection('payslips')"><span class="icon">💰</span> My Payslips</div>
+      <div class="sidebar-item" data-section="ctc" onclick="showSection('ctc')"><span class="icon">🧮</span> My CTC Breakdown</div>
+      <div class="sidebar-section-label">Documents</div>
+      <div class="sidebar-item" data-section="letters" onclick="showSection('letters')"><span class="icon">📄</span> My Letters</div>
+      <div class="sidebar-item" data-section="documents" onclick="showSection('documents')"><span class="icon">🗂️</span> My Documents</div>
+      <div class="sidebar-section-label">Tax</div>
+      <div class="sidebar-item" data-section="tax" onclick="showSection('tax')"><span class="icon">🧾</span> Tax &amp; Form-16</div>
+      <div class="sidebar-section-label">HR Services</div>
+      <div class="sidebar-item" data-section="leaves" onclick="showSection('leaves')"><span class="icon">📅</span> Apply Leave</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" onclick="logout()">
+        <div class="user-avatar" id="sidebarInitials">E</div>
+        <div class="user-info">
+          <div class="name" id="sidebarName">Employee</div>
+          <div class="role">Self-Service Portal</div>
+        </div>
+        <span style="margin-left:auto;color:var(--text-muted);font-size:.8rem">⏻</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="topbar">
+      <h1 class="topbar-title" id="topbarTitle">My Dashboard</h1>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="loadCurrentSection()">🔄</button>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- HOME -->
+      <section id="sec-home" class="section">
+        <div class="page-banner mb-4">
+          <div class="d-flex align-center gap-md" style="position:relative;z-index:1">
+            <div class="emp-avatar xl" id="homeAvatar" style="background:rgba(255,255,255,0.25);border:2px solid rgba(255,255,255,0.4);font-size:2rem">E</div>
+            <div>
+              <h2 id="homeEmpName" style="color:#fff;font-size:1.4rem;margin-bottom:.2rem">Loading...</h2>
+              <p id="homeEmpDesig" style="color:rgba(255,255,255,0.85);font-size:.95rem;margin:0"></p>
+              <p id="homeEmpDept" style="color:rgba(255,255,255,0.65);font-size:.82rem;margin:.2rem 0 0"></p>
+            </div>
+          </div>
+          <div class="banner-icon">👤</div>
+        </div>
+        <div class="grid grid-4 mb-4">
+          <div class="stat-card blue"><div class="stat-icon">🆔</div><div class="stat-value" style="font-size:1.3rem" id="homeEmpCode">—</div><div class="stat-label">Employee ID</div></div>
+          <div class="stat-card green"><div class="stat-icon">💰</div><div class="stat-value" style="font-size:1.3rem" id="homeNetSalary">—</div><div class="stat-label">Net Monthly Salary</div></div>
+          <div class="stat-card amber"><div class="stat-icon">📅</div><div class="stat-value" style="font-size:1.3rem" id="homeDoJ">—</div><div class="stat-label">Date of Joining</div></div>
+          <div class="stat-card rose"><div class="stat-icon">🧾</div><div class="stat-value" style="font-size:1.3rem" id="homePayslips">—</div><div class="stat-label">Payslips Available</div></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Quick Actions</span></div>
+            <div class="d-flex flex-col gap-md">
+              <button class="btn btn-outline" onclick="showSection('payslips')">⬇️ Download Latest Payslip</button>
+              <button class="btn btn-outline" onclick="showSection('letters')">📄 View My Letters</button>
+              <button class="btn btn-outline" onclick="showSection('tax')">🧾 Download Form-16</button>
+              <button class="btn btn-outline" onclick="showSection('leaves')">📅 Apply for Leave</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Salary Summary</span></div>
+            <div id="homeSalaryGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="sec-profile" class="section" style="display:none">
+        <div class="section-header"><h2>My Profile</h2><button class="btn btn-primary" onclick="saveProfile()">Save Changes</button></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 class="mb-3">Personal Information</h3>
+            <div class="form-group"><label class="form-label">Full Name</label><input id="pf-name" class="form-control" disabled></div>
+            <div class="form-group"><label class="form-label">Email</label><input id="pf-email" class="form-control" disabled></div>
+            <div class="form-group"><label class="form-label">Mobile <span style="color:var(--primary-300)">(editable)</span></label><input id="pf-mobile" class="form-control"></div>
+            <div class="form-group"><label class="form-label">Address <span style="color:var(--primary-300)">(editable)</span></label><textarea id="pf-address" class="form-control" rows="2"></textarea></div>
+            <div class="form-row form-row-2">
+              <div class="form-group"><label class="form-label">City</label><input id="pf-city" class="form-control"></div>
+              <div class="form-group"><label class="form-label">Pincode</label><input id="pf-pincode" class="form-control"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Emergency Contact Name</label><input id="pf-ec-name" class="form-control"></div>
+            <div class="form-group"><label class="form-label">Emergency Contact Phone</label><input id="pf-ec-phone" class="form-control"></div>
+          </div>
+          <div class="card">
+            <h3 class="mb-3">Employment Details</h3>
+            <div class="form-group"><label class="form-label">Employee Code</label><input id="pf-code" class="form-control" disabled></div>
+            <div class="form-group"><label class="form-label">Designation</label><input id="pf-designation" class="form-control" disabled></div>
+            <div class="form-group"><label class="form-label">Department</label><input id="pf-dept" class="form-control" disabled></div>
+            <div class="form-group"><label class="form-label">Date of Joining</label><input id="pf-doj" class="form-control" disabled></div>
+            <div class="form-group"><label class="form-label">Employment Type</label><input id="pf-emp-type" class="form-control" disabled></div>
+            <div class="form-group"><label class="form-label">PAN</label><input id="pf-pan" class="form-control" disabled></div>
+            <div class="form-group"><label class="form-label">UAN</label><input id="pf-uan" class="form-control" disabled></div>
+            <div class="form-group">
+              <label class="form-label">Change Password</label>
+              <input id="pf-cur-pwd" type="password" class="form-control mb-1" placeholder="Current password">
+              <input id="pf-new-pwd" type="password" class="form-control" placeholder="New password">
+              <button class="btn btn-secondary btn-sm mt-1" onclick="changePassword()">Change Password</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAYSLIPS -->
+      <section id="sec-payslips" class="section" style="display:none">
+        <div class="section-header"><h2>My Payslips</h2></div>
+        <div class="grid grid-auto" id="payslipsGrid">
+          <div class="empty-state"><div class="spinner"></div></div>
+        </div>
+      </section>
+
+      <!-- CTC BREAKDOWN -->
+      <section id="sec-ctc" class="section" style="display:none">
+        <div class="section-header"><h2>My CTC Breakdown</h2></div>
+        <div id="ctcBreakdownContent"><div class="empty-state"><div class="spinner"></div></div></div>
+      </section>
+
+      <!-- LETTERS -->
+      <section id="sec-letters" class="section" style="display:none">
+        <div class="section-header"><h2>My Letters</h2></div>
+        <div class="grid grid-auto" id="lettersGrid">
+          <div class="empty-state"><div class="spinner"></div></div>
+        </div>
+      </section>
+
+      <!-- DOCUMENTS -->
+      <section id="sec-documents" class="section" style="display:none">
+        <div class="section-header"><h2>My Documents</h2></div>
+        <div class="card mb-3">
+          <h3 class="mb-3">Upload Document</h3>
+          <div class="form-row form-row-3">
+            <div class="form-group"><label class="form-label">Document Type</label>
+              <select id="myDocType" class="form-control">
+                <option value="id_proof">ID Proof</option>
+                <option value="address_proof">Address Proof</option>
+                <option value="education">Educational Certificate</option>
+                <option value="bank_proof">Bank Proof</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">File (PDF/Image)</label><input type="file" id="myDocFile" class="form-control"></div>
+            <div class="form-group" style="align-self:flex-end"><button class="btn btn-primary w-full" onclick="uploadMyDoc()">Upload</button></div>
+          </div>
+        </div>
+        <div class="card p-0">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Type</th><th>Filename</th><th>Uploaded</th><th>Status</th><th>Download</th></tr></thead>
+              <tbody id="myDocsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAX / FORM-16 -->
+      <section id="sec-tax" class="section" style="display:none">
+        <div class="section-header"><h2>Tax &amp; Form-16</h2></div>
+        <div class="card mb-3">
+          <div class="form-row form-row-2">
+            <div class="form-group"><label class="form-label">Financial Year</label>
+              <select id="myTaxFY" class="form-control"></select>
+            </div>
+            <div class="form-group" style="align-self:flex-end">
+              <button class="btn btn-primary w-full" onclick="loadMyTax()">Load Summary</button>
+            </div>
+          </div>
+        </div>
+        <div id="myTaxSummary"></div>
+      </section>
+
+      <!-- LEAVES -->
+      <section id="sec-leaves" class="section" style="display:none">
+        <div class="section-header"><h2>Leave Management</h2></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 class="mb-3">Apply for Leave</h3>
+            <div class="form-group"><label class="form-label">Leave Type</label>
+              <select id="lvType" class="form-control">
+                <option value="CL">Casual Leave (CL)</option>
+                <option value="SL">Sick Leave (SL)</option>
+                <option value="EL">Earned Leave (EL)</option>
+                <option value="LWP">Leave Without Pay (LWP)</option>
+              </select>
+            </div>
+            <div class="form-row form-row-2">
+              <div class="form-group"><label class="form-label">From Date</label><input id="lvFrom" type="date" class="form-control"></div>
+              <div class="form-group"><label class="form-label">To Date</label><input id="lvTo" type="date" class="form-control"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Reason</label><textarea id="lvReason" class="form-control" rows="3" placeholder="Reason for leave..."></textarea></div>
+            <button class="btn btn-primary w-full" onclick="applyLeave()">Submit Leave Request</button>
+          </div>
+          <div class="card">
+            <h3 class="mb-3">My Leave History</h3>
+            <div id="myLeavesHistory"><div class="empty-state"><div class="spinner"></div></div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+
+<script type="module">
+import { api, toast, isLoggedIn, getUser, clearAuth, fmt, fmtDate, getInitials, badgeHtml, setSidebarActive } from '/js/api.js?v=5';
+window._api = api; window._toast = toast; window._fmt = fmt;
+window._fmtDate = fmtDate; window._getInitials = getInitials; window._badgeHtml = badgeHtml;
+
+if (!isLoggedIn()) { clearAuth(); window.location.href = '/'; }
+const user = getUser();
+if (user?.role === 'admin') window.location.href = '/dashboard';
+
+window.logout = () => { clearAuth(); window.location.href = '/'; };
+
+// ── Sidebar branding ──────────────────────────────────────────
+(async function loadSidebarBranding() {
+  try {
+    const b = await fetch('/api/company/branding').then(r => r.json());
+    if (b.company_name) document.getElementById('sidebarCompanyName').textContent = b.company_name;
+    if (b.has_logo) {
+      const token = localStorage.getItem('hrms_token');
+      const res = await fetch('/api/company/logo', { headers: { 'Authorization': `Bearer ${token}` } });
+      if (res.ok) {
+        const blob = await res.blob();
+        const img   = document.getElementById('sidebarLogoImg');
+        const emoji = document.getElementById('sidebarLogoEmoji');
+        const icon  = document.getElementById('sidebarLogoIcon');
+        img.src = URL.createObjectURL(blob);
+        img.style.display = 'block';
+        emoji.style.display = 'none';
+        icon.classList.add('has-logo');
+      }
+    }
+  } catch(e) { /* keep defaults */ }
+})();
+
+let myEmpId = null;
+let myEmp   = null;
+
+// ── Section nav ────────────────────────────────────────────────
+let currentSection = 'home';
+window.showSection = function(sec) {
+  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+  document.getElementById(`sec-${sec}`).style.display = 'block';
+  setSidebarActive(sec);
+  currentSection = sec;
+  const titles = { home:'My Dashboard', profile:'My Profile', payslips:'My Payslips',
+    ctc:'My CTC Breakdown', letters:'My Letters', documents:'My Documents',
+    tax:'Tax & Form-16', leaves:'Leave Management' };
+  document.getElementById('topbarTitle').textContent = titles[sec] || sec;
+  loadCurrentSection();
+};
+window.loadCurrentSection = () => {
+  if (currentSection === 'home')      loadHome();
+  else if (currentSection === 'profile')   loadProfile();
+  else if (currentSection === 'payslips')  loadPayslips();
+  else if (currentSection === 'ctc')       loadCTCBreakdown();
+  else if (currentSection === 'letters')   loadLetters();
+  else if (currentSection === 'documents') loadMyDocuments();
+  else if (currentSection === 'tax')       { populateTaxFY(); }
+  else if (currentSection === 'leaves')    loadMyLeaves();
+};
+
+// ── Load Employee Context ──────────────────────────────────────
+async function loadEmpContext() {
+  const me = await api.get('/auth/me');
+  myEmpId = me.user.employee_id;
+  if (!myEmpId) { toast('No employee profile linked','error'); return; }
+  document.getElementById('sidebarName').textContent = me.user.email;
+  document.getElementById('sidebarInitials').textContent = me.user.email[0].toUpperCase();
+  const d = await api.get(`/employees/${myEmpId}`);
+  myEmp = d.employee;
+}
+
+// ── Home ──────────────────────────────────────────────────────
+async function loadHome() {
+  if (!myEmp) return;
+  const e = myEmp;
+  document.getElementById('homeAvatar').textContent = _getInitials(e.full_name);
+  document.getElementById('homeEmpName').textContent = e.full_name;
+  document.getElementById('homeEmpDesig').textContent = e.designation || '';
+  document.getElementById('homeEmpDept').textContent = e.department ? `📌 ${e.department}` : '';
+  document.getElementById('homeEmpCode').textContent = e.emp_code;
+  document.getElementById('homeDoJ').textContent = _fmtDate(e.doj);
+
+  const ss = e.salary_structure;
+  if (ss) {
+    document.getElementById('homeNetSalary').textContent = _fmt(ss.net_monthly);
+    document.getElementById('homeSalaryGrid').innerHTML = `
+      <div class="grid grid-2" style="gap:.5rem;font-size:.88rem">
+        ${[['Annual CTC',_fmt(ss.ctc_annual)],['Gross Monthly',_fmt(ss.gross_monthly)],
+           ['Net Monthly',_fmt(ss.net_monthly)],['PF (monthly)',_fmt(ss.pf_employee)]].map(([k,v]) => `
+          <div style="background:var(--bg-surface);padding:.75rem;border-radius:var(--radius-sm)">
+            <div style="color:var(--text-muted);font-size:.72rem;margin-bottom:.2rem">${k}</div>
+            <div style="font-weight:700">${v}</div>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  const pd = await api.get(`/payroll/payslips/${myEmpId}`);
+  document.getElementById('homePayslips').textContent = pd.payslips.length;
+}
+
+// ── Profile ────────────────────────────────────────────────────
+function loadProfile() {
+  if (!myEmp) return;
+  const e = myEmp;
+  document.getElementById('pf-name').value = e.full_name;
+  document.getElementById('pf-email').value = e.personal_email || '';
+  document.getElementById('pf-mobile').value = e.mobile || '';
+  document.getElementById('pf-address').value = e.address || '';
+  document.getElementById('pf-city').value = e.city || '';
+  document.getElementById('pf-pincode').value = e.pincode || '';
+  document.getElementById('pf-code').value = e.emp_code;
+  document.getElementById('pf-designation').value = e.designation || '';
+  document.getElementById('pf-dept').value = e.department || '';
+  document.getElementById('pf-doj').value = _fmtDate(e.doj);
+  document.getElementById('pf-emp-type').value = e.employment_type || '';
+  document.getElementById('pf-pan').value = e.pan || '';
+  document.getElementById('pf-uan').value = e.uan || '';
+  document.getElementById('pf-ec-name').value = e.emergency_contact_name || '';
+  document.getElementById('pf-ec-phone').value = e.emergency_contact_phone || '';
+}
+
+window.saveProfile = async function() {
+  try {
+    await api.put(`/employees/${myEmpId}`, {
+      mobile: document.getElementById('pf-mobile').value,
+      address: document.getElementById('pf-address').value,
+      city: document.getElementById('pf-city').value,
+      pincode: document.getElementById('pf-pincode').value,
+      emergency_contact_name: document.getElementById('pf-ec-name').value,
+      emergency_contact_phone: document.getElementById('pf-ec-phone').value,
+    });
+    toast('Profile updated!','success');
+    const d = await api.get(`/employees/${myEmpId}`);
+    myEmp = d.employee;
+  } catch(e) { toast(e.message,'error'); }
+};
+
+window.changePassword = async function() {
+  const cur = document.getElementById('pf-cur-pwd').value;
+  const nw  = document.getElementById('pf-new-pwd').value;
+  if (!cur || !nw) { toast('Fill both fields','warning'); return; }
+  try {
+    await api.post('/auth/change-password', { current_password: cur, new_password: nw });
+    toast('Password changed!','success');
+    document.getElementById('pf-cur-pwd').value = '';
+    document.getElementById('pf-new-pwd').value = '';
+  } catch(e) { toast(e.message,'error'); }
+};
+
+// ── Payslips ───────────────────────────────────────────────────
+const MONTHS = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
+
+async function loadPayslips() {
+  const grid = document.getElementById('payslipsGrid');
+  grid.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+  try {
+    const d = await api.get(`/payroll/payslips/${myEmpId}`);
+    if (!d.payslips.length) { grid.innerHTML = '<div class="empty-state"><div class="icon">💰</div><p>No payslips available yet</p></div>'; return; }
+    grid.innerHTML = d.payslips.map(p => `
+      <div class="card" style="transition:transform var(--transition)">
+        <div class="d-flex align-center justify-between mb-2">
+          <div>
+            <div style="font-size:1.1rem;font-weight:700">${MONTHS[p.month]} ${p.year}</div>
+            <div style="font-size:.75rem;color:var(--text-muted)">Generated ${_fmtDate(p.generated_at)}</div>
+          </div>
+          <span class="badge badge-success">✓</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.75rem 0;font-size:.85rem">
+          <div><span style="color:var(--text-muted)">Gross</span><br><strong>${_fmt(p.gross_earnings)}</strong></div>
+          <div><span style="color:var(--text-muted)">Net Pay</span><br><strong style="color:var(--success)">${_fmt(p.net_salary)}</strong></div>
+          <div><span style="color:var(--text-muted)">Days</span><br><strong>${p.present_days}/${p.working_days}</strong></div>
+          <div><span style="color:var(--text-muted)">Deductions</span><br><strong>${_fmt(p.total_deductions)}</strong></div>
+        </div>
+        <button class="btn btn-outline btn-sm w-full" onclick="downloadPayslip(${p.id},'${MONTHS[p.month]}_${p.year}')">
+          ⬇️ Download PDF
+        </button>
+      </div>`).join('');
+  } catch(e) { toast(e.message,'error'); }
+}
+window.downloadPayslip = (id,label) => api.download(`/payroll/payslips/${id}/download`, `Payslip_${myEmp?.emp_code||''}_${label}.pdf`);
+
+// ── CTC Breakdown ──────────────────────────────────────────────
+async function loadCTCBreakdown() {
+  const box = document.getElementById('ctcBreakdownContent');
+  try {
+    const d = await api.get(`/payroll/salary/${myEmpId}`);
+    const ss = d.salary_structure;
+    box.innerHTML = `
+      <div class="grid grid-2">
+        <div class="card">
+          <div style="text-align:center;margin-bottom:1.5rem">
+            <div style="font-size:.75rem;color:var(--text-muted)">Annual CTC</div>
+            <div style="font-size:2.5rem;font-weight:800;background:linear-gradient(135deg,var(--primary-300),var(--accent-400));-webkit-background-clip:text;-webkit-text-fill-color:transparent">${_fmt(ss.ctc_annual)}</div>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Earnings Component</th><th style="text-align:right">Monthly</th><th style="text-align:right">Annual</th></tr></thead>
+            <tbody>
+              ${[['Basic Pay',ss.basic],['HRA',ss.hra],['Special Allowance',ss.special_allowance],
+                 ['Conveyance',ss.conveyance],['Medical Allowance',ss.medical_allowance],['LTA',ss.lta]].map(([k,v]) =>
+                `<tr><td>${k}</td><td style="text-align:right">${_fmt(v)}</td><td style="text-align:right">${_fmt(v*12)}</td></tr>`).join('')}
+              <tr style="background:rgba(76,175,80,.1)"><td style="font-weight:700">Gross</td>
+                <td style="text-align:right;font-weight:700">${_fmt(ss.gross_monthly)}</td>
+                <td style="text-align:right;font-weight:700">${_fmt(ss.gross_monthly*12)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3 class="mb-3">Deductions &amp; Net Pay</h3>
+          <table class="data-table">
+            <thead><tr><th>Deduction</th><th style="text-align:right">Monthly</th></tr></thead>
+            <tbody>
+              ${[['PF (Employee)',ss.pf_employee],['PF (Employer)',ss.pf_employer],
+                 ['Professional Tax',ss.professional_tax],['TDS (Estimated)',ss.tds_monthly],
+                 ['Gratuity (Employer)',ss.gratuity]].map(([k,v]) =>
+                `<tr><td>${k}</td><td style="text-align:right">${_fmt(v)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+          <div style="margin-top:1.5rem;padding:1rem;background:linear-gradient(135deg,rgba(63,81,181,.15),rgba(33,150,243,.1));border:1px solid rgba(63,81,181,.3);border-radius:var(--radius-md)">
+            <div style="font-size:.75rem;color:var(--text-muted)">Net Monthly Take-Home</div>
+            <div style="font-size:2rem;font-weight:800;color:var(--success)">${_fmt(ss.net_monthly)}</div>
+            <div style="font-size:.8rem;color:var(--text-muted)">Annual: ${_fmt(ss.net_monthly*12)}</div>
+          </div>
+        </div>
+      </div>`;
+  } catch(e) {
+    box.innerHTML = '<div class="empty-state"><div class="icon">🧮</div><p>No salary structure assigned yet. Please contact HR.</p></div>';
+  }
+}
+
+// ── Letters ───────────────────────────────────────────────────
+async function loadLetters() {
+  const grid = document.getElementById('lettersGrid');
+  grid.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+  try {
+    const d = await api.get(`/letters/${myEmpId}`);
+    if (!d.letters.length) { grid.innerHTML = '<div class="empty-state"><div class="icon">📄</div><p>No letters available yet</p></div>'; return; }
+    const icons = { offer_letter:'📋', experience_letter:'💼', relieving_letter:'🚪', residence_proof:'🏠', salary_certificate:'💰' };
+    grid.innerHTML = d.letters.map(l => `
+      <div class="card">
+        <div style="font-size:2rem;margin-bottom:.75rem">${icons[l.letter_type]||'📄'}</div>
+        <div style="font-weight:700;margin-bottom:.25rem">${l.letter_type.replace(/_/g,' ')}</div>
+        <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:1rem">Generated ${_fmtDate(l.generated_at)}</div>
+        <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:.75rem">Ref: ${l.reference_number||'—'}</div>
+        <button class="btn btn-outline btn-sm w-full" onclick="downloadLetter(${l.id},'${l.letter_type}')">⬇️ Download PDF</button>
+      </div>`).join('');
+  } catch(e) { toast(e.message,'error'); }
+}
+window.downloadLetter = (id,type) => api.download(`/letters/${id}/download`, `${type}_${myEmp?.emp_code||''}.pdf`);
+
+// ── Documents ─────────────────────────────────────────────────
+async function loadMyDocuments() {
+  const tbody = document.getElementById('myDocsBody');
+  tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="spinner"></div></div></td></tr>';
+  try {
+    const d = await api.get(`/documents/${myEmpId}`);
+    if (!d.documents.length) { tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>No documents uploaded</p></div></td></tr>'; return; }
+    tbody.innerHTML = d.documents.map(doc => `<tr>
+      <td>${doc.doc_type.replace(/_/g,' ')}</td>
+      <td>${doc.original_filename}</td>
+      <td>${_fmtDate(doc.uploaded_at)}</td>
+      <td>${doc.is_verified?'<span class="badge badge-success">Verified</span>':'<span class="badge badge-warning">Pending</span>'}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="downloadMyDoc(${doc.id},'${doc.original_filename}')">⬇️</button></td>
+    </tr>`).join('');
+  } catch(e) { toast(e.message,'error'); }
+}
+window.uploadMyDoc = async function() {
+  const file   = document.getElementById('myDocFile').files[0];
+  const type   = document.getElementById('myDocType').value;
+  if (!file) { toast('Choose a file','warning'); return; }
+  const form = new FormData();
+  form.append('employee_id', myEmpId);
+  form.append('doc_type', type);
+  form.append('file', file);
+  try {
+    await api.upload('/documents/upload', form);
+    toast('Document uploaded!','success');
+    loadMyDocuments();
+  } catch(e) { toast(e.message,'error'); }
+};
+window.downloadMyDoc = (id,name) => api.download(`/documents/${id}/download`, name);
+
+// ── Tax ───────────────────────────────────────────────────────
+function populateTaxFY() {
+  const sel = document.getElementById('myTaxFY');
+  if (sel.options.length) return;
+  const yr = new Date().getFullYear();
+  for (let y = yr-3; y <= yr; y++) sel.add(new Option(`FY ${y}-${String(y+1).slice(-2)}`, y));
+  sel.value = yr - 1;
+}
+window.loadMyTax = async function() {
+  const fy = document.getElementById('myTaxFY').value;
+  try {
+    const d = await api.get(`/tax/summary/${myEmpId}?fy_year=${fy}`);
+    const s = d.tax_summary;
+    if (!s?.new_regime) { toast('No payslips for this FY','warning'); return; }
+    const nr = s.new_regime;
+    document.getElementById('myTaxSummary').innerHTML = `
+      <div class="grid grid-4 mb-3">
+        ${[['Gross Salary',s.total_gross,'blue'],['Std Deduction',nr.standard_deduction,'amber'],
+           ['Taxable Income',nr.taxable_income,'rose'],['Total Tax',nr.total_tax,'green']].map(([k,v,c]) => `
+          <div class="stat-card ${c}"><div class="stat-icon ${c}">${k[0]}</div>
+            <div class="stat-value" style="font-size:1.2rem">${_fmt(v)}</div>
+            <div class="stat-label">${k}</div>
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Tax Computation (New Regime — ${s.fy_label})</span>
+          <button class="btn btn-success btn-sm" onclick="downloadMyForm16(${fy})">⬇️ Form-16 PDF</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Particulars</th><th style="text-align:right">Amount</th></tr></thead>
+          <tbody>
+            <tr><td>Gross Salary</td><td style="text-align:right">${_fmt(nr.gross)}</td></tr>
+            <tr><td>Less: Standard Deduction</td><td style="text-align:right">${_fmt(nr.standard_deduction)}</td></tr>
+            <tr style="background:rgba(63,81,181,.1)"><td style="font-weight:700">Taxable Income</td><td style="text-align:right;font-weight:700">${_fmt(nr.taxable_income)}</td></tr>
+            <tr><td>Income Tax</td><td style="text-align:right">${_fmt(nr.tax_before_cess)}</td></tr>
+            <tr><td>Rebate u/s 87A</td><td style="text-align:right;color:var(--success)">(${_fmt(nr.rebate_87a)})</td></tr>
+            <tr><td>Health &amp; Education Cess (4%)</td><td style="text-align:right">${_fmt(nr.cess)}</td></tr>
+            <tr style="background:rgba(63,81,181,.15)"><td style="font-weight:800">Total Tax Payable</td><td style="text-align:right;font-weight:800">${_fmt(nr.total_tax)}</td></tr>
+            <tr><td>TDS Already Deducted</td><td style="text-align:right">${_fmt(s.total_tds_deducted)}</td></tr>
+            <tr style="background:rgba(76,175,80,.1)"><td style="font-weight:700">Balance / Refund</td><td style="text-align:right;font-weight:700;color:var(--success)">${_fmt(nr.balance_tds)}</td></tr>
+          </tbody>
+        </table>
+      </div>`;
+  } catch(e) { toast(e.message,'error'); }
+};
+window.downloadMyForm16 = (fy) => api.download(`/tax/form16/${myEmpId}?fy_year=${fy}`, `Form16_${myEmp?.emp_code||''}_${fy}.pdf`);
+
+// ── Leaves ────────────────────────────────────────────────────
+window.applyLeave = async function() {
+  const from = document.getElementById('lvFrom').value;
+  const to   = document.getElementById('lvTo').value;
+  if (!from || !to) { toast('Select dates','warning'); return; }
+  const days = Math.round((new Date(to) - new Date(from)) / 86400000) + 1;
+  try {
+    await api.post('/dashboard/leaves', {
+      leave_type: document.getElementById('lvType').value,
+      from_date: from, to_date: to,
+      days, reason: document.getElementById('lvReason').value
+    });
+    toast('Leave applied successfully!','success');
+    document.getElementById('lvFrom').value = '';
+    document.getElementById('lvTo').value = '';
+    document.getElementById('lvReason').value = '';
+    loadMyLeaves();
+  } catch(e) { toast(e.message,'error'); }
+};
+
+async function loadMyLeaves() {
+  const box = document.getElementById('myLeavesHistory');
+  box.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+  // Placeholder - ideally there'd be an employee-specific leaves endpoint
+  box.innerHTML = '<div class="empty-state"><div class="icon">📅</div><p>Leave history will appear here after applying.</p></div>';
+}
+
+// ── Init ──────────────────────────────────────────────────────
+async function init() {
+  try {
+    await loadEmpContext();
+    await loadHome();
+  } catch(e) {
+    if (e.message?.includes('Authentication')) { clearAuth(); window.location.href = '/'; }
+    else toast(e.message,'error');
+  }
+}
+init();
+</script>
+</body>
+</html>

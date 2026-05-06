@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRMS — HR Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/main.css?v=5">
+</head>
+<body>
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon" id="sidebarLogoIcon">
+        <img id="sidebarLogoImg" src="" alt="logo" style="display:none;width:44px;height:44px;object-fit:cover;border-radius:4px;">
+        <span id="sidebarLogoEmoji">🏢</span>
+      </div>
+      <div class="sidebar-logo-text">
+        <h3 id="sidebarCompanyName">HRMS</h3>
+        <span>HR Admin Panel</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Main</div>
+      <div class="sidebar-item active" data-section="overview" onclick="showSection('overview')">
+        <span class="icon">📊</span> Overview
+      </div>
+      <div class="sidebar-item" data-section="employees" onclick="showSection('employees')">
+        <span class="icon">👥</span> Employees
+      </div>
+      <div class="sidebar-item" data-section="users" onclick="showSection('users')">
+        <span class="icon">🔑</span> User Management
+      </div>
+      <div class="sidebar-section-label">Payroll</div>
+      <div class="sidebar-item" data-section="ctc" onclick="showSection('ctc')">
+        <span class="icon">🧮</span> CTC Calculator
+      </div>
+      <div class="sidebar-item" data-section="payroll" onclick="showSection('payroll')">
+        <span class="icon">💰</span> Payroll
+      </div>
+      <div class="sidebar-section-label">Documents</div>
+      <div class="sidebar-item" data-section="letters" onclick="showSection('letters')">
+        <span class="icon">📄</span> Letters
+      </div>
+      <div class="sidebar-item" data-section="documents" onclick="showSection('documents')">
+        <span class="icon">🗂️</span> Documents
+      </div>
+      <div class="sidebar-section-label">Compliance</div>
+      <div class="sidebar-item" data-section="tax" onclick="showSection('tax')">
+        <span class="icon">🧾</span> Tax &amp; Form-16
+      </div>
+      <div class="sidebar-item" data-section="leaves" onclick="showSection('leaves')">
+        <span class="icon">📅</span> Leave Requests
+      </div>
+      <div class="sidebar-section-label">Settings</div>
+      <div class="sidebar-item" data-section="templates" onclick="showSection('templates')">
+        <span class="icon">✏️</span> Letter Templates
+      </div>
+      <div class="sidebar-item" data-section="departments" onclick="showSection('departments');loadDepartments()">
+        <span class="icon">🏬</span> Departments
+      </div>
+      <div class="sidebar-item" data-section="bulkupload" onclick="showSection('bulkupload')">
+        <span class="icon">📤</span> Bulk Upload
+      </div>
+      <div class="sidebar-item" data-section="company" onclick="showSection('company')">
+        <span class="icon">🏢</span> Company Settings
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" onclick="logout()">
+        <div class="user-avatar" id="sidebarInitials">A</div>
+        <div class="user-info">
+          <div class="name" id="sidebarName">Admin</div>
+          <div class="role">HR Administrator</div>
+        </div>
+        <span style="margin-left:auto;color:var(--text-muted);font-size:.8rem">⏻</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="topbar">
+      <h1 class="topbar-title" id="topbarTitle">Dashboard Overview</h1>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search employees..." id="globalSearch" oninput="handleGlobalSearch(this.value)">
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" title="Refresh" onclick="loadCurrentSection()">🔄</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddEmployee()">+ Add Employee</button>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- OVERVIEW SECTION -->
+      <section id="sec-overview" class="section">
+        <div class="page-banner mb-4">
+          <div>
+            <h2>Welcome back 👋</h2>
+            <p>Here's what's happening with your workforce today.</p>
+          </div>
+          <div class="banner-icon">🏢</div>
+        </div>
+        <div class="grid grid-4 mb-4" id="statsGrid">
+          <div class="stat-card blue"><div class="stat-icon">👥</div><div class="stat-value" id="stat-emp">—</div><div class="stat-label">Total Employees</div></div>
+          <div class="stat-card green"><div class="stat-icon">💰</div><div class="stat-value" id="stat-payroll">—</div><div class="stat-label">Payroll This Month</div></div>
+          <div class="stat-card amber"><div class="stat-icon">📂</div><div class="stat-value" id="stat-docs">—</div><div class="stat-label">Pending Docs</div></div>
+          <div class="stat-card rose"><div class="stat-icon">📅</div><div class="stat-value" id="stat-leaves">—</div><div class="stat-label">Leave Requests</div></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Department Distribution</span></div>
+            <div id="deptChart" style="min-height:200px"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Recent Activity</span></div>
+            <div id="recentActivity"><div class="empty-state"><div class="icon">📋</div><p>No recent activity</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EMPLOYEES SECTION -->
+      <section id="sec-employees" class="section" style="display:none">
+        <div class="section-header">
+          <h2>Employee Management</h2>
+          <div class="d-flex gap-md">
+            <select class="form-control" style="width:160px" id="empDeptFilter" onchange="loadEmployees(1)">
+              <option value="">All Departments</option>
+            </select>
+            <button class="btn btn-secondary" onclick="exportAllEmployees()">📥 Export All</button>
+            <button class="btn btn-primary" onclick="openAddEmployee()">+ Add Employee</button>
+          </div>
+        </div>
+        <div class="card p-0">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-bottom:1px solid var(--border)">
+            <span id="empCount" style="font-size:.82rem;color:var(--text-muted)">Loading…</span>
+            <div class="d-flex gap-sm align-center">
+              <button class="btn btn-sm btn-secondary" id="empPrevBtn" onclick="empChangePage(-1)" disabled>← Prev</button>
+              <span id="empPageInfo" style="font-size:.82rem;color:var(--text-secondary);padding:0 .5rem">Page 1</span>
+              <button class="btn btn-sm btn-secondary" id="empNextBtn" onclick="empChangePage(1)">Next →</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Employee</th><th>Department</th><th>Designation</th><th>DOJ</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="employeeTableBody"><tr><td colspan="6"><div class="empty-state"><div class="spinner"></div></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTC CALCULATOR SECTION -->
+      <section id="sec-ctc" class="section" style="display:none">
+        <div class="section-header"><h2>CTC Calculator (FY 2024-25)</h2></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 class="mb-3">Input Parameters</h3>
+            <div class="form-group">
+              <label class="form-label">Annual CTC (₹)</label>
+              <input type="number" id="ctcInput" class="form-control" placeholder="e.g. 1200000" min="0">
+            </div>
+            <div class="form-row form-row-2">
+              <div class="form-group">
+                <label class="form-label">Variable %</label>
+                <input type="number" id="ctcVariable" class="form-control" placeholder="0" min="0" max="50" value="0">
+              </div>
+              <div class="form-group">
+                <label class="form-label">City Type</label>
+                <select id="ctcMetro" class="form-control">
+                  <option value="true">Metro (50% HRA)</option>
+                  <option value="false">Non-Metro (40% HRA)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">State (for Professional Tax)</label>
+              <select id="ctcState" class="form-control">
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Default">Other</option>
+              </select>
+            </div>
+            <button class="btn btn-primary w-full" onclick="calculateCTC()">Calculate Salary Structure</button>
+            <div class="form-group mt-2" id="ctcAssignGroup" style="display:none">
+              <label class="form-label">Assign to Employee</label>
+              <select id="ctcEmpSelect" class="form-control"><option value="">Select Employee...</option></select>
+              <button class="btn btn-success w-full mt-1" onclick="assignCTC()">Assign &amp; Save</button>
+            </div>
+          </div>
+          <div class="card" id="ctcResult" style="display:none">
+            <h3 class="mb-3">Salary Breakdown</h3>
+            <div id="ctcResultContent"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAYROLL SECTION -->
+      <section id="sec-payroll" class="section" style="display:none">
+        <div class="section-header">
+          <h2>Payroll Processing</h2>
+          <div class="d-flex gap-md">
+            <select id="payrollMonth" class="form-control" style="width:140px"></select>
+            <select id="payrollYear" class="form-control" style="width:100px"></select>
+            <button class="btn btn-success" onclick="bulkGeneratePayslips()">⚡ Bulk Generate</button>
+          </div>
+        </div>
+
+        <!-- Generate Payslip form -->
+        <div class="card mb-3">
+          <div class="section-header mb-2"><h3>Generate Payslip</h3></div>
+          <div class="form-row form-row-3">
+            <div class="form-group">
+              <label class="form-label">Employee</label>
+              <select id="payrollEmp" class="form-control" onchange="filterPayslipsByEmployee()"><option value="">Select...</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Days Present</label>
+              <input type="number" id="payrollDays" class="form-control" placeholder="Default: full month">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Other Earnings (₹)</label>
+              <input type="number" id="payrollOther" class="form-control" value="0">
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="generatePayslip()">Generate Payslip PDF</button>
+        </div>
+
+        <!-- All Payslips list -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.75rem">
+            <span class="card-title">All Generated Payslips <span id="payslipListCount" style="font-size:.78rem;font-weight:400;color:var(--text-muted)"></span></span>
+            <div class="d-flex gap-sm align-center">
+              <select id="payslipEmpFilter" class="form-control" style="width:200px" onchange="loadAllPayslips()">
+                <option value="">All Employees</option>
+              </select>
+              <button class="btn btn-sm btn-secondary" onclick="loadAllPayslips()">🔄 Refresh</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Emp Code</th><th>Name</th><th>Department</th>
+                  <th>Month</th><th>Year</th><th>Working Days</th>
+                  <th>Gross</th><th>Deductions</th><th>Net Pay</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="allPayslipsBody">
+                <tr><td colspan="10"><div class="empty-state"><div class="spinner"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LETTERS SECTION -->
+      <section id="sec-letters" class="section" style="display:none">
+        <div class="section-header"><h2>Letter Generation</h2></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 class="mb-3">Generate Letter</h3>
+            <div class="form-group">
+              <label class="form-label">Employee</label>
+              <select id="letterEmp" class="form-control"><option value="">Select Employee...</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Letter Type</label>
+              <select id="letterType" class="form-control" onchange="toggleHikeFields()">
+                <option value="offer_letter">Offer Letter</option>
+                <option value="experience_letter">Experience Letter</option>
+                <option value="relieving_letter">Relieving Letter</option>
+                <option value="residence_proof">Residence Proof</option>
+                <option value="salary_certificate">Salary Certificate</option>
+                <option value="hike_letter">Hike / Salary Revision Letter</option>
+              </select>
+            </div>
+            <div class="form-group" id="hikeFields" style="display:none">
+              <label class="form-label">New CTC (Annual ₹)</label>
+              <input type="number" id="hikeCTC" class="form-control" placeholder="e.g. 1500000">
+            </div>
+            <button class="btn btn-primary w-full" onclick="generateLetter()">Generate &amp; Download PDF</button>
+          </div>
+          <div class="card">
+            <h3 class="mb-3">Recent Letters</h3>
+            <div id="recentLetters"><div class="empty-state"><div class="icon">📄</div><p>Select an employee to see letters</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOCUMENTS SECTION -->
+      <section id="sec-documents" class="section" style="display:none">
+        <div class="section-header"><h2>Document Management</h2></div>
+        <div class="card mb-3">
+          <h3 class="mb-3">Upload Document</h3>
+          <div class="form-row form-row-3">
+            <div class="form-group">
+              <label class="form-label">Employee</label>
+              <select id="docEmp" class="form-control" onchange="loadEmployeeDocs()"><option value="">Select...</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Document Type</label>
+              <select id="docType" class="form-control">
+                <option value="id_proof">ID Proof</option>
+                <option value="address_proof">Address Proof</option>
+                <option value="education">Educational Certificate</option>
+                <option value="offer_letter">Offer Letter</option>
+                <option value="experience_letter">Experience Letter</option>
+                <option value="bank_proof">Bank Proof</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">File</label>
+              <input type="file" id="docFile" class="form-control">
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="uploadDocument()">Upload Document</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Employee Documents</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Type</th><th>Filename</th><th>Uploaded</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="docsTableBody"><tr><td colspan="5"><div class="empty-state"><p>Select an employee above</p></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAX SECTION -->
+      <section id="sec-tax" class="section" style="display:none">
+        <div class="section-header"><h2>Tax &amp; Form-16</h2></div>
+        <div class="card mb-3">
+          <div class="form-row form-row-3">
+            <div class="form-group">
+              <label class="form-label">Employee</label>
+              <select id="taxEmp" class="form-control"><option value="">Select Employee...</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Financial Year</label>
+              <select id="taxFY" class="form-control"></select>
+            </div>
+            <div class="form-group" style="align-self:flex-end">
+              <button class="btn btn-primary w-full" onclick="loadTaxSummary()">Load Tax Summary</button>
+            </div>
+          </div>
+        </div>
+        <div id="taxSummarySection" style="display:none">
+          <div class="grid grid-2 mb-3" id="taxSummaryCards"></div>
+          <button class="btn btn-success" onclick="downloadForm16()">⬇️ Download Form-16 PDF</button>
+        </div>
+      </section>
+
+      <!-- LEAVES SECTION -->
+      <section id="sec-leaves" class="section" style="display:none">
+        <div class="section-header">
+          <h2>Leave Requests</h2>
+          <div class="tabs" style="width:auto">
+            <button class="tab-btn active" onclick="loadLeaves('pending',this)">Pending</button>
+            <button class="tab-btn" onclick="loadLeaves('approved',this)">Approved</button>
+            <button class="tab-btn" onclick="loadLeaves('rejected',this)">Rejected</button>
+          </div>
+        </div>
+        <div class="card p-0">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Actions</th></tr></thead>
+              <tbody id="leavesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEMPLATES SECTION -->
+      <section id="sec-templates" class="section" style="display:none">
+        <div class="section-header"><h2>Letter Templates</h2></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 class="mb-2">Templates</h3>
+            <div id="templateList"></div>
+          </div>
+          <div class="card">
+            <h3 class="mb-2">Edit Template</h3>
+            <div id="templateEditor" style="display:none">
+              <div class="form-group">
+                <label class="form-label">Template Content (HTML)</label>
+                <textarea id="templateContent" class="form-control" rows="16" style="font-family:monospace;font-size:.8rem"></textarea>
+              </div>
+              <button class="btn btn-primary" onclick="saveTemplate()">Save Template</button>
+            </div>
+            <div class="empty-state" id="templateEditorEmpty"><div class="icon">✏️</div><p>Select a template to edit</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEPARTMENTS SECTION -->
+      <section id="sec-departments" class="section" style="display:none">
+        <div class="section-header"><h2>Departments</h2></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 class="mb-3">Add Department</h3>
+            <div class="form-group">
+              <label class="form-label">Department Name *</label>
+              <input id="deptName" class="form-control" placeholder="e.g. Engineering">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <input id="deptDesc" class="form-control" placeholder="Short description (optional)">
+            </div>
+            <button class="btn btn-primary w-full" onclick="addDepartment()">+ Add Department</button>
+          </div>
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+              <h3>All Departments</h3>
+              <span id="deptCount" style="font-size:.8rem;color:var(--text-muted)"></span>
+            </div>
+            <div id="deptList"><div class="empty-state"><div class="spinner"></div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BULK UPLOAD SECTION -->
+      <section id="sec-bulkupload" class="section" style="display:none">
+        <div class="section-header"><h2>Bulk Employee Upload</h2></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 class="mb-3">Upload Excel File</h3>
+            <p style="font-size:.85rem;color:var(--text-secondary);margin-bottom:1rem">
+              Upload an Excel (.xlsx) file with employee data.<br>
+              <strong>Step 1:</strong> Download the template &nbsp;|&nbsp; <strong>Step 2:</strong> Fill in your data &nbsp;|&nbsp; <strong>Step 3:</strong> Upload
+            </p>
+            <div style="background:rgba(63,81,181,.07);border:1px solid rgba(63,81,181,.2);border-radius:8px;padding:1rem;margin-bottom:1rem">
+              <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:.5rem;font-weight:600">TEMPLATE INCLUDES</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;font-size:.8rem">
+                <span style="padding:.3rem .6rem;background:#E3F2FD;border-radius:4px;color:#1565C0;font-weight:600">👤 Personal Details</span>
+                <span style="padding:.3rem .6rem;background:#E8F5E9;border-radius:4px;color:#2E7D32;font-weight:600">💼 Employment</span>
+                <span style="padding:.3rem .6rem;background:#FFF8E1;border-radius:4px;color:#E65100;font-weight:600">🏦 Bank Details</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Select Excel File (.xlsx)</label>
+              <input type="file" id="bulkExcelFile" accept=".xlsx,.xls" class="form-control">
+            </div>
+            <div class="d-flex gap-md" style="flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="bulkUploadEmployeesExcel()">📤 Upload & Create Employees</button>
+              <button class="btn btn-success" onclick="downloadExcelTemplate()">⬇️ Download Excel Template</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="mb-3">Upload Results</h3>
+            <div id="bulkUploadResults">
+              <div class="empty-state"><div class="icon">📂</div><p>Upload an Excel file to see results</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMPANY SETTINGS SECTION -->
+      <section id="sec-company" class="section" style="display:none">
+        <div class="section-header"><h2>Company Settings</h2></div>
+        <div class="grid grid-2">
+
+          <!-- Company Details -->
+          <div class="card">
+            <h3 class="mb-3">Company Details</h3>
+            <div class="form-group"><label class="form-label">Company Name</label><input id="cs-company_name" class="form-control"></div>
+            <div class="form-group"><label class="form-label">Address</label><textarea id="cs-company_address" class="form-control" rows="2"></textarea></div>
+            <div class="form-row form-row-2">
+              <div class="form-group"><label class="form-label">PAN</label><input id="cs-company_pan" class="form-control"></div>
+              <div class="form-group"><label class="form-label">TAN</label><input id="cs-company_tan" class="form-control"></div>
+            </div>
+            <div class="form-row form-row-2">
+              <div class="form-group"><label class="form-label">GSTIN</label><input id="cs-company_gstin" class="form-control"></div>
+              <div class="form-group"><label class="form-label">CIN</label><input id="cs-company_cin" class="form-control"></div>
+            </div>
+            <div class="form-row form-row-2">
+              <div class="form-group"><label class="form-label">Email</label><input id="cs-company_email" type="email" class="form-control"></div>
+              <div class="form-group"><label class="form-label">Phone</label><input id="cs-company_phone" class="form-control"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Website</label><input id="cs-company_website" class="form-control"></div>
+            <button class="btn btn-primary w-full" onclick="saveCompanySettings()">Save Company Details</button>
+          </div>
+
+          <!-- Branding & Signatory -->
+          <div class="card">
+            <h3 class="mb-3">Authorized Signatory &amp; Branding</h3>
+            <div class="form-row form-row-2">
+              <div class="form-group"><label class="form-label">Signatory Name</label><input id="cs-signatory_name" class="form-control" placeholder="e.g. Priya Sharma"></div>
+              <div class="form-group"><label class="form-label">Signatory Designation</label><input id="cs-signatory_designation" class="form-control" placeholder="e.g. Head of HR"></div>
+            </div>
+
+            <!-- Logo -->
+            <div class="form-group">
+              <label class="form-label">Company Logo</label>
+              <div id="csLogoPreview" style="margin-bottom:.5rem"></div>
+              <div class="d-flex gap-sm align-center">
+                <input type="file" id="csLogoFile" accept="image/*" class="form-control" style="flex:1">
+                <button class="btn btn-sm btn-primary" onclick="uploadCompanyFile('logo','csLogoFile')">Upload</button>
+                <button class="btn btn-sm btn-danger" id="csLogoDeleteBtn" onclick="deleteCompanyFile('logo')" style="display:none">🗑 Delete</button>
+              </div>
+            </div>
+
+            <!-- Signature -->
+            <div class="form-group">
+              <label class="form-label">Authorized Signature</label>
+              <div id="csSignPreview" style="margin-bottom:.5rem"></div>
+              <div class="d-flex gap-sm align-center">
+                <input type="file" id="csSignFile" accept="image/*" class="form-control" style="flex:1">
+                <button class="btn btn-sm btn-primary" onclick="uploadCompanyFile('signature','csSignFile')">Upload</button>
+                <button class="btn btn-sm btn-danger" id="csSignDeleteBtn" onclick="deleteCompanyFile('signature')" style="display:none">🗑 Delete</button>
+              </div>
+              <!-- Show on payslip toggle -->
+              <div class="d-flex align-center gap-sm" style="margin-top:.6rem;padding:.5rem .75rem;background:var(--bg-muted);border-radius:var(--radius-sm);border:1px solid var(--border)">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="csShowSignature" onchange="savePayslipVisibility()">
+                  <span class="toggle-slider"></span>
+                </label>
+                <span style="font-size:.82rem;color:var(--text-secondary);font-weight:500">Show signature on payslip</span>
+              </div>
+            </div>
+
+            <!-- Stamp -->
+            <div class="form-group">
+              <label class="form-label">Company Stamp</label>
+              <div id="csStampPreview" style="margin-bottom:.5rem"></div>
+              <div class="d-flex gap-sm align-center">
+                <input type="file" id="csStampFile" accept="image/*" class="form-control" style="flex:1">
+                <button class="btn btn-sm btn-primary" onclick="uploadCompanyFile('stamp','csStampFile')">Upload</button>
+                <button class="btn btn-sm btn-danger" id="csStampDeleteBtn" onclick="deleteCompanyFile('stamp')" style="display:none">🗑 Delete</button>
+              </div>
+              <!-- Show on payslip toggle -->
+              <div class="d-flex align-center gap-sm" style="margin-top:.6rem;padding:.5rem .75rem;background:var(--bg-muted);border-radius:var(--radius-sm);border:1px solid var(--border)">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="csShowStamp" onchange="savePayslipVisibility()">
+                  <span class="toggle-slider"></span>
+                </label>
+                <span style="font-size:.82rem;color:var(--text-secondary);font-weight:500">Show stamp on payslip</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payslip Template -->
+          <div class="card">
+            <h3 class="mb-3">Payslip Template</h3>
+            <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1rem">Select the payslip PDF format used when generating payslips.</p>
+            <div id="payslipTemplateSelector" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+              <label class="card" style="cursor:pointer;padding:1rem;border:2px solid var(--border-light);text-align:center" onclick="selectPayslipTemplate('classic')">
+                <input type="radio" name="payslipTpl" value="classic" style="margin-bottom:.5rem">
+                <div style="font-weight:700;font-size:.95rem">Classic</div>
+                <div style="font-size:.75rem;color:var(--text-muted)">Courier font, B&amp;W, bordered tables.</div>
+              </label>
+              <label class="card" style="cursor:pointer;padding:1rem;border:2px solid var(--border-light);text-align:center" onclick="selectPayslipTemplate('modern')">
+                <input type="radio" name="payslipTpl" value="modern" style="margin-bottom:.5rem">
+                <div style="font-weight:700;font-size:.95rem">Modern</div>
+                <div style="font-size:.75rem;color:var(--text-muted)">Helvetica font, green Net Pay card.</div>
+              </label>
+              <label class="card" style="cursor:pointer;padding:1rem;border:2px solid var(--border-light);text-align:center" onclick="selectPayslipTemplate('compact')">
+                <input type="radio" name="payslipTpl" value="compact" style="margin-bottom:.5rem">
+                <div style="font-weight:700;font-size:.95rem">Compact</div>
+                <div style="font-size:.75rem;color:var(--text-muted)">Colored header, detailed breakdown.</div>
+              </label>
+            </div>
+            <button class="btn btn-primary w-full" style="margin-top:1rem" onclick="savePayslipTemplate()">Save Template</button>
+          </div>
+
+          <!-- Change Password -->
+          <div class="card">
+            <h3 class="card-title">🔒 Change Admin Password</h3>
+            <div class="form-group">
+              <label class="form-label">Current Password</label>
+              <input type="password" id="cp-current" class="form-control" placeholder="Enter current password">
+            </div>
+            <div class="form-group">
+              <label class="form-label">New Password</label>
+              <input type="password" id="cp-new" class="form-control" placeholder="Enter new password">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm New Password</label>
+              <input type="password" id="cp-confirm" class="form-control" placeholder="Confirm new password">
+            </div>
+            <button class="btn btn-primary w-full" onclick="changeAdminPassword()">Update Password</button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- USER MANAGEMENT SECTION -->
+      <section id="sec-users" class="section" style="display:none">
+        <div class="section-header">
+          <h2>User Management</h2>
+          <button class="btn btn-primary" onclick="openCreateUserModal()">+ Create User Account</button>
+        </div>
+        <div class="card p-0">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Employee</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead>
+              <tbody id="usersTableBody"><tr><td colspan="7"><div class="empty-state"><div class="spinner"></div></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- page-content -->
+  </div><!-- main-content -->
+</div><!-- app-layout -->
+
+<!-- Add Employee Modal -->
+<div class="modal-overlay" id="modalAddEmployee">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-header">
+      <h3 class="modal-title" id="empModalTitle">Add Employee</h3>
+      <button class="modal-close" onclick="closeModal('modalAddEmployee')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs mb-3" id="empFormTabs">
+        <button class="tab-btn active" onclick="switchEmpTab('personal',this)">Personal</button>
+        <button class="tab-btn" onclick="switchEmpTab('employment',this)">Employment</button>
+        <button class="tab-btn" onclick="switchEmpTab('bank',this)">Bank &amp; Docs</button>
+      </div>
+      <div id="empTab-personal">
+        <div id="ef-empcode-row" class="form-group" style="display:none">
+          <label class="form-label">Employee ID</label>
+          <input id="ef-emp_code" class="form-control" readonly style="background:var(--bg-surface);color:var(--text-muted);cursor:not-allowed">
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">First Name *</label><input id="ef-first_name" class="form-control" placeholder="First Name"></div>
+          <div class="form-group"><label class="form-label">Last Name *</label><input id="ef-last_name" class="form-control" placeholder="Last Name"></div>
+        </div>
+        <div class="form-row form-row-3">
+          <div class="form-group"><label class="form-label">Date of Birth</label><input id="ef-dob" type="date" class="form-control"></div>
+          <div class="form-group"><label class="form-label">Gender</label><select id="ef-gender" class="form-control"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+          <div class="form-group"><label class="form-label">Blood Group</label><select id="ef-blood_group" class="form-control"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">Mobile</label><input id="ef-mobile" class="form-control" placeholder="+91 XXXXX XXXXX"></div>
+          <div class="form-group"><label class="form-label">Personal Email</label><input id="ef-personal_email" type="email" class="form-control" placeholder="personal@email.com"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Address</label><textarea id="ef-address" class="form-control" rows="2" placeholder="Full address"></textarea></div>
+        <div class="form-row form-row-3">
+          <div class="form-group"><label class="form-label">City</label><input id="ef-city" class="form-control"></div>
+          <div class="form-group"><label class="form-label">State</label><input id="ef-state" class="form-control"></div>
+          <div class="form-group"><label class="form-label">Pincode</label><input id="ef-pincode" class="form-control"></div>
+        </div>
+      </div>
+      <div id="empTab-employment" style="display:none">
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">Work Email</label><input id="ef-work_email" type="email" class="form-control" placeholder="name@company.com"></div>
+          <div class="form-group"><label class="form-label">Date of Joining</label><input id="ef-doj" type="date" class="form-control"></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">Department</label><select id="ef-department_id" class="form-control"><option value="">Select Dept</option></select></div>
+          <div class="form-group"><label class="form-label">Designation</label><input id="ef-designation" class="form-control" placeholder="Software Engineer"></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">Employment Type</label><select id="ef-employment_type" class="form-control"><option>Full-Time</option><option>Part-Time</option><option>Contract</option><option>Intern</option></select></div>
+          <div class="form-group"><label class="form-label">Work Location</label><input id="ef-work_location" class="form-control" placeholder="Mumbai, WFH, etc."></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">PAN</label><input id="ef-pan" class="form-control" placeholder="ABCDE1234F" style="text-transform:uppercase"></div>
+          <div class="form-group"><label class="form-label">Aadhaar</label><input id="ef-aadhaar" class="form-control" placeholder="XXXX XXXX XXXX"></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">UAN Number</label><input id="ef-uan" class="form-control" placeholder="Universal Account Number"></div>
+          <div class="form-group"><label class="form-label">City Type</label><select id="ef-is_metro" class="form-control"><option value="true">Metro City</option><option value="false">Non-Metro</option></select></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">PF Number</label><input id="ef-pf_number" class="form-control" placeholder="PF Member ID / Account Number"></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">Login Password</label><input id="ef-password" type="password" class="form-control" placeholder="Default: Cloudeontech@7"></div>
+        </div>
+      </div>
+      <div id="empTab-bank" style="display:none">
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">Bank Name</label><input id="ef-bank_name" class="form-control" placeholder="State Bank of India"></div>
+          <div class="form-group"><label class="form-label">Account Number</label><input id="ef-account_number" class="form-control"></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label class="form-label">IFSC Code</label><input id="ef-ifsc_code" class="form-control" placeholder="SBIN0001234"></div>
+          <div class="form-group"><label class="form-label">Branch</label><input id="ef-branch" class="form-control"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Account Type</label><select id="ef-account_type" class="form-control"><option>Savings</option><option>Current</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalAddEmployee')">Cancel</button>
+      <button class="btn btn-primary" id="saveEmpBtn" onclick="saveEmployee()">Save Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- Employee Detail Modal -->
+<div class="modal-overlay" id="modalEmpDetail">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <h3 class="modal-title">Employee Details</h3>
+      <button class="modal-close" onclick="closeModal('modalEmpDetail')">✕</button>
+    </div>
+    <div class="modal-body" id="empDetailBody"></div>
+    <div class="modal-footer" id="empDetailFooter" style="display:none">
+      <button class="btn btn-secondary" onclick="closeModal('modalEmpDetail')">Close</button>
+      <button class="btn btn-primary" id="editEmpBtn" onclick="openEditEmployee()">✏️ Edit Employee</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script type="module">
+import { api, toast, isLoggedIn, isAdmin, getUser, clearAuth, setAuth, fmt, fmtDate, getInitials, badgeHtml, openModal, closeModal, setSidebarActive } from '/js/api.js?v=5';
+window._api = api; window._toast = toast; window._fmt = fmt; window._fmtDate = fmtDate;
+window._getInitials = getInitials; window._badgeHtml = badgeHtml;
+window._openModal = openModal; window._closeModal = closeModal;
+
+// Auth guard
+if (!isLoggedIn() || !isAdmin()) { clearAuth(); window.location.href = '/'; }
+const user = getUser();
+document.getElementById('sidebarName').textContent = user?.email || 'Admin';
+document.getElementById('sidebarInitials').textContent = (user?.email || 'A')[0].toUpperCase();
+
+window.logout = () => { clearAuth(); window.location.href = '/'; };
+window.closeModal = closeModal;
+
+// ── Sections ────────────────────────────────────────────────
+let currentSection = 'overview';
+window.showSection = function(sec) {
+  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+  document.getElementById(`sec-${sec}`).style.display = 'block';
+  setSidebarActive(sec);
+  currentSection = sec;
+  const titles = { overview:'Dashboard Overview', employees:'Employee Management', ctc:'CTC Calculator',
+    payroll:'Payroll Processing', letters:'Letter Generation', documents:'Document Management',
+    tax:'Tax & Form-16', leaves:'Leave Requests', templates:'Letter Templates',
+    bulkupload:'Bulk Employee Upload', company:'Company Settings', users:'User Management' };
+  document.getElementById('topbarTitle').textContent = titles[sec] || sec;
+  loadCurrentSection();
+};
+window.loadCurrentSection = () => {
+  if (currentSection === 'overview') loadOverview();
+  else if (currentSection === 'employees') loadEmployees();
+  else if (currentSection === 'payroll') { loadPayrollSection(); loadSalaryReport(); }
+  else if (currentSection === 'letters') { populateEmpDropdown('letterEmp'); }
+  else if (currentSection === 'documents') { populateEmpDropdown('docEmp'); }
+  else if (currentSection === 'tax') { populateEmpDropdown('taxEmp'); populateFY(); }
+  else if (currentSection === 'leaves') loadLeaves('pending');
+  else if (currentSection === 'templates') loadTemplates();
+  else if (currentSection === 'ctc') { populateEmpDropdown('ctcEmpSelect'); }
+  else if (currentSection === 'company') loadCompanySettings();
+  else if (currentSection === 'bulkupload') {}
+  else if (currentSection === 'users') loadUsers();
+};
+
+// ── Overview ────────────────────────────────────────────────
+async function loadOverview() {
+  try {
+    const d = await api.get('/dashboard/stats');
+    document.getElementById('stat-emp').textContent = d.total_employees;
+    document.getElementById('stat-payroll').textContent = fmt(d.total_payroll_month);
+    document.getElementById('stat-docs').textContent = d.pending_docs;
+    document.getElementById('stat-leaves').textContent = d.pending_leaves;
+    // Dept chart
+    const chart = document.getElementById('deptChart');
+    if (d.department_stats?.length) {
+      const max = Math.max(...d.department_stats.map(s => s.count));
+      chart.innerHTML = d.department_stats.map(s => `
+        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
+          <span style="font-size:.8rem;color:var(--text-secondary);width:120px;flex-shrink:0">${s.name}</span>
+          <div style="flex:1;background:var(--bg-surface);border-radius:99px;height:8px;overflow:hidden">
+            <div style="width:${(s.count/max*100)}%;background:linear-gradient(90deg,var(--primary-500),var(--accent-500));height:100%;border-radius:99px;transition:width .8s"></div>
+          </div>
+          <span style="font-size:.8rem;font-weight:600;color:var(--text-primary);width:24px;text-align:right">${s.count}</span>
+        </div>`).join('');
+    } else { chart.innerHTML = '<div class="empty-state"><p>No department data</p></div>'; }
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ── Employees ────────────────────────────────────────────────
+let allEmployees = [];
+let _empCurrentPage = 1;
+const EMP_PER_PAGE = 25;
+
+async function loadEmployees(page) {
+  if (page) _empCurrentPage = page;
+  const tbody  = document.getElementById('employeeTableBody');
+  tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="spinner"></div></div></td></tr>';
+  try {
+    const dept   = document.getElementById('empDeptFilter')?.value || '';
+    const search = document.getElementById('globalSearch')?.value || '';
+    const params = new URLSearchParams({ per_page: EMP_PER_PAGE, page: _empCurrentPage });
+    if (dept)   params.set('department_id', dept);
+    if (search) params.set('search', search);
+    const d = await api.get(`/employees?${params}`);
+    allEmployees = d.employees;
+
+    // Update count + pagination controls
+    const total = d.total || 0;
+    const pages = d.pages || 1;
+    document.getElementById('empCount').textContent =
+      `Showing ${d.employees.length} of ${total} employee${total !== 1 ? 's' : ''}`;
+    document.getElementById('empPageInfo').textContent = `Page ${_empCurrentPage} of ${pages}`;
+    document.getElementById('empPrevBtn').disabled = _empCurrentPage <= 1;
+    document.getElementById('empNextBtn').disabled = _empCurrentPage >= pages;
+
+    if (!d.employees.length) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="icon">👥</div><p>No employees found</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = d.employees.map(e => `
+      <tr>
+        <td><div class="d-flex align-center gap-sm">
+          <div class="emp-avatar">${_getInitials(e.full_name)}</div>
+          <div><div style="font-weight:600">${e.full_name}</div><div style="font-size:.78rem;color:var(--text-muted)">${e.emp_code}</div></div>
+        </div></td>
+        <td>${e.department || '—'}</td>
+        <td>${e.designation || '—'}</td>
+        <td>${_fmtDate(e.doj)}</td>
+        <td>${_badgeHtml(e.is_active ? 'active' : 'inactive')}</td>
+        <td>
+          <div class="d-flex gap-sm">
+            <button class="btn btn-sm btn-outline" onclick="viewEmployee(${e.id})">View</button>
+            <button class="btn btn-sm btn-secondary" onclick="openAssignSalary(${e.id},'${e.full_name}')">Salary</button>
+            <button class="btn btn-sm btn-danger" onclick="deactivateEmployee(${e.id},'${e.full_name}')">✕</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">⚠️</div><p style="color:var(--danger)">${e.message}</p><button class="btn btn-sm btn-outline" onclick="loadEmployees()" style="margin-top:.5rem">Retry</button></div></td></tr>`;
+    toast(e.message, 'error');
+  }
+}
+window.loadEmployees = loadEmployees;
+window.empChangePage = function(delta) {
+  loadEmployees(_empCurrentPage + delta);
+};
+
+window.exportAllEmployees = async function() {
+  try {
+    toast('Preparing export…', 'info');
+    await api.download('/employees/export', `Employee_Details_${new Date().toISOString().slice(0,10)}.xlsx`);
+    toast('Employee details exported!', 'success');
+  } catch(e) { toast(e.message, 'error'); }
+};
+
+async function loadDeptFilter() {
+  try {
+    const d = await api.get('/employees/departments');
+    const sel = document.getElementById('empDeptFilter');
+    sel.innerHTML = '<option value="">All Departments</option>' +
+      d.departments.map(dept => `<option value="${dept.id}">${dept.name}</option>`).join('');
+    // Also fill dept dropdown in form
+    const ef = document.getElementById('ef-department_id');
+    if (ef) ef.innerHTML = '<option value="">Select Dept</option>' +
+      d.departments.map(dept => `<option value="${dept.id}">${dept.name}</option>`).join('');
+  } catch(e) {}
+}
+
+window.handleGlobalSearch = function(v) {
+  if (currentSection === 'employees') loadEmployees(1);
+};
+
+let _currentViewEmp = null;
+
+window.viewEmployee = async function(id) {
+  try {
+    const d = await api.get(`/employees/${id}`);
+    const e = d.employee;
+    _currentViewEmp = e;
+    document.getElementById('empDetailBody').innerHTML = `
+      <div class="d-flex align-center gap-md mb-3">
+        <div class="emp-avatar xl">${_getInitials(e.full_name)}</div>
+        <div><h2 style="margin-bottom:.25rem">${e.full_name}</h2>
+          <p style="margin:0">${e.designation || ''} • ${e.department || ''}</p>
+          <p style="margin:.25rem 0 0">${_badgeHtml(e.is_active ? 'active':'inactive')}</p>
+        </div>
+      </div>
+      <div class="grid grid-2" style="gap:1rem;font-size:.88rem">
+        <div><span style="color:var(--text-muted)">Employee ID</span><br><strong>${e.emp_code}</strong></div>
+        <div><span style="color:var(--text-muted)">Date of Joining</span><br><strong>${_fmtDate(e.doj)}</strong></div>
+        <div><span style="color:var(--text-muted)">Mobile</span><br><strong>${e.mobile||'—'}</strong></div>
+        <div><span style="color:var(--text-muted)">Email</span><br><strong>${e.personal_email||'—'}</strong></div>
+        <div><span style="color:var(--text-muted)">PAN</span><br><strong>${e.pan||'—'}</strong></div>
+        <div><span style="color:var(--text-muted)">Aadhaar</span><br><strong>${e.aadhaar ? '••••••••'+e.aadhaar:'—'}</strong></div>
+        ${e.salary_structure ? `
+        <div><span style="color:var(--text-muted)">Annual CTC</span><br><strong>${_fmt(e.salary_structure.ctc_annual)}</strong></div>
+        <div><span style="color:var(--text-muted)">Net Monthly</span><br><strong>${_fmt(e.salary_structure.net_monthly)}</strong></div>` : ''}
+        ${e.bank_details ? `
+        <div><span style="color:var(--text-muted)">Bank</span><br><strong>${e.bank_details.bank_name}</strong></div>
+        <div><span style="color:var(--text-muted)">Account</span><br><strong>${e.bank_details.account_number}</strong></div>` : ''}
+      </div>`;
+    document.querySelector('#modalEmpDetail .modal-title').textContent = 'Employee Details';
+    document.getElementById('empDetailFooter').style.display = 'flex';
+    openModal('modalEmpDetail');
+  } catch(ex) { toast(ex.message,'error'); }
+};
+
+window.openEditEmployee = function() {
+  if (!_currentViewEmp) return;
+  const e = _currentViewEmp;
+  closeModal('modalEmpDetail');
+
+  // Switch modal to edit mode
+  window._editingEmpId = e.id;
+  document.getElementById('empModalTitle').textContent = 'Edit Employee';
+  document.getElementById('saveEmpBtn').textContent = 'Update Employee';
+  document.getElementById('ef-empcode-row').style.display = 'block';
+
+  // Fill personal tab
+  const set = (id, val) => { const el = document.getElementById(`ef-${id}`); if (el) el.value = val || ''; };
+  set('emp_code', e.emp_code);
+  set('first_name', e.first_name);
+  set('last_name', e.last_name);
+  set('dob', e.dob || '');
+  set('gender', e.gender || '');
+  set('blood_group', e.blood_group || '');
+  set('mobile', e.mobile || '');
+  set('personal_email', e.personal_email || '');
+  set('address', e.address || '');
+  set('city', e.city || '');
+  set('state', e.state || '');
+  set('pincode', e.pincode || '');
+  // Employment tab
+  set('doj', e.doj || '');
+  set('department_id', e.department_id || '');
+  set('designation', e.designation || '');
+  set('employment_type', e.employment_type || 'Full-Time');
+  set('work_location', e.work_location || '');
+  set('pan', e.pan || '');
+  set('aadhaar', '');  // don't pre-fill masked aadhaar
+  set('uan', e.uan || '');
+  set('pf_number', e.pf_number || '');
+  const metro = document.getElementById('ef-is_metro');
+  if (metro) metro.value = e.is_metro ? 'true' : 'false';
+  // Bank tab
+  if (e.bank_details) {
+    set('bank_name', e.bank_details.bank_name);
+    set('account_number', e.bank_details.account_number);
+    set('ifsc_code', e.bank_details.ifsc_code);
+    set('branch', e.bank_details.branch);
+    set('account_type', e.bank_details.account_type || 'Savings');
+  }
+
+  switchEmpTab('personal');
+  openModal('modalAddEmployee');
+};
+
+window.deactivateEmployee = async function(id, name) {
+  if (!confirm(`Deactivate ${name}?`)) return;
+  try {
+    await api.delete(`/employees/${id}`);
+    toast(`${name} deactivated`,'info');
+    loadEmployees();
+  } catch(e) { toast(e.message,'error'); }
+};
+
+// Add Employee
+window.openAddEmployee = function() {
+  window._editingEmpId = null;
+  document.getElementById('empModalTitle').textContent = 'Add Employee';
+  document.getElementById('saveEmpBtn').textContent = 'Save Employee';
+  document.getElementById('ef-empcode-row').style.display = 'none';
+  switchEmpTab('personal');
+  ['first_name','last_name','dob','gender','blood_group','mobile','personal_email','address','city','state','pincode',
+   'work_email','doj','designation','work_location','pan','aadhaar','uan','pf_number','password',
+   'bank_name','account_number','ifsc_code','branch'].forEach(f => {
+    const el = document.getElementById(`ef-${f}`);
+    if (el) el.value = '';
+  });
+  const emp_type = document.getElementById('ef-employment_type');
+  if (emp_type) emp_type.value = 'Full-Time';
+  const metro = document.getElementById('ef-is_metro');
+  if (metro) metro.value = 'true';
+  openModal('modalAddEmployee');
+};
+window.switchEmpTab = function(tab, btn) {
+  ['personal','employment','bank'].forEach(t => {
+    document.getElementById(`empTab-${t}`).style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('#empFormTabs .tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    const idx = ['personal','employment','bank'].indexOf(tab);
+    document.querySelectorAll('#empFormTabs .tab-btn')[idx]?.classList.add('active');
+  }
+};
+window.saveEmployee = async function() {
+  const btn = document.getElementById('saveEmpBtn');
+  const isEdit = !!window._editingEmpId;
+  btn.disabled = true; btn.textContent = isEdit ? 'Updating...' : 'Saving...';
+  try {
+    const get = id => document.getElementById(`ef-${id}`)?.value || '';
+    const loginEmail = get('work_email') || get('personal_email');
+    const loginPass = get('password') || 'Cloudeontech@7';
+    const body = {
+      first_name: get('first_name'), last_name: get('last_name'),
+      dob: get('dob') || null, gender: get('gender'), mobile: get('mobile'),
+      personal_email: get('personal_email'), address: get('address'),
+      city: get('city'), state: get('state'), pincode: get('pincode'),
+      work_email: get('work_email'), doj: get('doj') || null,
+      department_id: get('department_id') || null,
+      designation: get('designation'), employment_type: get('employment_type'),
+      work_location: get('work_location'), pan: get('pan'),
+      uan: get('uan'), pf_number: get('pf_number'), is_metro: get('is_metro') === 'true',
+      blood_group: get('blood_group'),
+      bank_details: {
+        bank_name: get('bank_name'), account_number: get('account_number'),
+        ifsc_code: get('ifsc_code'), branch: get('branch'), account_type: get('account_type') || 'Savings'
+      }
+    };
+    // Only include aadhaar if filled (avoid overwriting with blank)
+    const aadhaar = get('aadhaar');
+    if (aadhaar) body.aadhaar = aadhaar;
+    if (!body.bank_details.bank_name) delete body.bank_details;
+    if (!isEdit) body.password = loginPass;
+
+    let result;
+    if (isEdit) {
+      result = await api.put(`/employees/${window._editingEmpId}`, body);
+      closeModal('modalAddEmployee');
+      toast('Employee updated successfully', 'success');
+    } else {
+      result = await api.post('/employees', body);
+      closeModal('modalAddEmployee');
+      if (loginEmail) {
+        const credHtml = `<div style="text-align:center;padding:1rem">
+          <div style="font-size:2rem;margin-bottom:.5rem">✅</div>
+          <h3 style="margin-bottom:1rem">Employee Created Successfully!</h3>
+          <div style="background:var(--bg-surface);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;text-align:left">
+            <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:.25rem">Login Credentials</div>
+            <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border-light)">
+              <span style="color:var(--text-secondary)">Email</span><strong>${loginEmail.toLowerCase()}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border-light)">
+              <span style="color:var(--text-secondary)">Password</span><strong>${loginPass}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:.5rem 0">
+              <span style="color:var(--text-secondary)">Employee ID</span><strong>${result.employee?.emp_code || '-'}</strong>
+            </div>
+          </div>
+          <p style="font-size:.8rem;color:var(--text-muted);margin-top:.75rem">Please share these credentials with the employee securely.</p>
+        </div>`;
+        document.getElementById('empDetailBody').innerHTML = credHtml;
+        document.getElementById('empDetailFooter').style.display = 'none';
+        document.querySelector('#modalEmpDetail .modal-title').textContent = 'Login Credentials';
+        openModal('modalEmpDetail');
+      } else {
+        toast('Employee created (no email for login)', 'success');
+      }
+    }
+    loadEmployees();
+  } catch(e) { toast(e.message,'error'); }
+  finally {
+    btn.disabled = false;
+    btn.textContent = window._editingEmpId ? 'Update Employee' : 'Save Employee';
+  }
+};
+
+// ── CTC Calculator ────────────────────────────────────────────
+function renderCTCBreakdown(ss) {
+  const editable = (id, val) => `<input type="number" id="ctc-${id}" value="${Math.round(val)}" style="width:90px;text-align:right;border:1px solid var(--border-light);border-radius:4px;padding:2px 6px;font-size:.85rem">`;
+  document.getElementById('ctcResultContent').innerHTML = `
+    <div style="margin-bottom:1rem;padding:1rem;background:linear-gradient(135deg,rgba(63,81,181,.15),rgba(33,150,243,.1));border:1px solid rgba(63,81,181,.3);border-radius:var(--radius-md)">
+      <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:.25rem">Annual CTC</div>
+      <div style="font-size:2rem;font-weight:800">${_fmt(ss.ctc_annual)}</div>
+      <div style="font-size:.8rem;color:var(--text-muted)">Net Monthly: <span id="ctc-net-display" style="font-weight:700">${_fmt(ss.net_monthly)}</span></div>
+    </div>
+    <table class="data-table" style="width:100%">
+      <thead><tr><th>Component</th><th style="text-align:right">Monthly (₹)</th></tr></thead>
+      <tbody>
+        <tr style="background:rgba(76,175,80,.06)"><td colspan="2" style="font-weight:700;padding:.5rem 1rem;color:var(--success)">Earnings</td></tr>
+        <tr><td>Basic Pay</td><td style="text-align:right">${editable('basic', ss.basic)}</td></tr>
+        <tr><td>HRA</td><td style="text-align:right">${editable('hra', ss.hra)}</td></tr>
+        <tr><td>Special Allowance</td><td style="text-align:right">${editable('special_allowance', ss.special_allowance)}</td></tr>
+        <tr><td>Conveyance</td><td style="text-align:right">${editable('conveyance', ss.conveyance)}</td></tr>
+        <tr><td>Medical</td><td style="text-align:right">${editable('medical_allowance', ss.medical_allowance)}</td></tr>
+        <tr><td>LTA</td><td style="text-align:right">${editable('lta', ss.lta)}</td></tr>
+        <tr style="background:rgba(63,81,181,.1)"><td style="font-weight:700">Gross Monthly</td><td style="text-align:right;font-weight:700" id="ctc-gross-display">${_fmt(ss.gross_monthly)}</td></tr>
+        <tr style="background:rgba(244,67,54,.06)"><td colspan="2" style="font-weight:700;padding:.5rem 1rem;color:var(--danger)">Deductions</td></tr>
+        <tr><td>PF (Employee)</td><td style="text-align:right">${editable('pf_employee', ss.pf_employee)}</td></tr>
+        <tr><td>Professional Tax</td><td style="text-align:right">${editable('professional_tax', ss.professional_tax)}</td></tr>
+        <tr><td>Health Insurance</td><td style="text-align:right">${editable('health_insurance', ss.health_insurance)}</td></tr>
+        <tr><td>TDS (Monthly Est.)</td><td style="text-align:right">${editable('tds_monthly', ss.tds_monthly)}</td></tr>
+        <tr style="background:rgba(63,81,181,.15)"><td style="font-weight:800">Net Monthly</td><td style="text-align:right;font-weight:800;font-size:1.1rem" id="ctc-net-row">${_fmt(ss.net_monthly)}</td></tr>
+      </tbody>
+    </table>
+    <button class="btn btn-secondary w-full" style="margin-top:.75rem" onclick="recalcCTC()">Re-calculate with Edited Values</button>`;
+}
+
+window.recalcCTC = function() {
+  const g = id => parseFloat(document.getElementById('ctc-' + id)?.value) || 0;
+  const gross = g('basic') + g('hra') + g('special_allowance') + g('conveyance') + g('medical_allowance') + g('lta');
+  const ded = g('pf_employee') + g('professional_tax') + g('health_insurance') + g('tds_monthly');
+  const net = gross - ded;
+  document.getElementById('ctc-gross-display').textContent = _fmt(gross);
+  document.getElementById('ctc-net-row').textContent = _fmt(net);
+  document.getElementById('ctc-net-display').textContent = _fmt(net);
+  // Update stored breakdown for assign
+  window._ctcBreakdown = {
+    ...window._ctcBreakdown,
+    basic: g('basic'), hra: g('hra'), special_allowance: g('special_allowance'),
+    conveyance: g('conveyance'), medical_allowance: g('medical_allowance'), lta: g('lta'),
+    pf_employee: g('pf_employee'), professional_tax: g('professional_tax'),
+    health_insurance: g('health_insurance'), tds_monthly: g('tds_monthly'),
+    gross_monthly: gross, net_monthly: net,
+  };
+  toast('Recalculated!', 'success');
+};
+
+window.calculateCTC = async function() {
+  const ctc = parseFloat(document.getElementById('ctcInput').value);
+  if (!ctc) { toast('Enter a valid CTC','warning'); return; }
+  const variable = parseFloat(document.getElementById('ctcVariable').value) || 0;
+  const metro = document.getElementById('ctcMetro').value === 'true';
+  const state = document.getElementById('ctcState').value;
+  try {
+    const d = await api.post('/payroll/calculate-ctc', { ctc_annual: ctc, variable_pct: variable, is_metro: metro, state });
+    const ss = d.salary_structure;
+    window._ctcBreakdown = { ...ss };
+    renderCTCBreakdown(ss);
+    document.getElementById('ctcResult').style.display = 'block';
+    document.getElementById('ctcAssignGroup').style.display = 'block';
+    window._lastCTC = { ctc_annual: ctc, variable_pct: variable };
+  } catch(e) { toast(e.message,'error'); }
+};
+
+window.assignCTC = async function() {
+  const empId = document.getElementById('ctcEmpSelect').value;
+  if (!empId) { toast('Select an employee','warning'); return; }
+  try {
+    const payload = {
+      ...window._lastCTC,
+      components: window._ctcBreakdown || null,
+    };
+    await api.post(`/payroll/assign-salary/${empId}`, payload);
+    toast('Salary structure assigned!','success');
+  } catch(e) { toast(e.message,'error'); }
+};
+
+// ── Payroll ────────────────────────────────────────────────
+async function loadPayrollSection() {
+  await populateEmpDropdown('payrollEmp');
+  await populateEmpDropdown('payslipEmpFilter', true); // true = prepend "All Employees"
+  const monthSel = document.getElementById('payrollMonth');
+  const yearSel  = document.getElementById('payrollYear');
+  if (!monthSel.options.length) {
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    months.forEach((m,i) => { const o = new Option(m, i+1); monthSel.add(o); });
+    monthSel.value = new Date().getMonth() + 1;
+    const yr = new Date().getFullYear();
+    [yr-1,yr].forEach(y => yearSel.add(new Option(y,y)));
+    yearSel.value = yr;
+  }
+  loadAllPayslips();
+}
+
+window.generatePayslip = async function() {
+  const empId = document.getElementById('payrollEmp').value;
+  const month = parseInt(document.getElementById('payrollMonth').value);
+  const year  = parseInt(document.getElementById('payrollYear').value);
+  if (!empId) { toast('Select employee','warning'); return; }
+  try {
+    const d = await api.post('/payroll/generate-payslip', {
+      employee_id: parseInt(empId), month, year,
+      present_days: parseInt(document.getElementById('payrollDays').value) || undefined,
+      other_earnings: parseFloat(document.getElementById('payrollOther').value) || 0
+    });
+    toast('Payslip generated!','success');
+    const empCode = getEmpCode('payrollEmp');
+    await api.download(`/payroll/payslips/${d.payslip.id}/download`, `Payslip_${empCode}_${month}_${year}.pdf`);
+    loadAllPayslips();
+  } catch(e) { toast(e.message,'error'); }
+};
+
+window.bulkGeneratePayslips = async function() {
+  const month = parseInt(document.getElementById('payrollMonth').value);
+  const year  = parseInt(document.getElementById('payrollYear').value);
+  if (!confirm(`Generate payslips for all active employees for ${month}/${year}?`)) return;
+  try {
+    const d = await api.post('/payroll/bulk-generate', { month, year });
+    toast(d.message, 'success');
+    loadAllPayslips();
+  } catch(e) { toast(e.message,'error'); }
+};
+
+// Filter payslips when employee is selected in Generate form
+window.filterPayslipsByEmployee = function() {
+  const empId = document.getElementById('payrollEmp').value;
+  const filterSel = document.getElementById('payslipEmpFilter');
+  if (filterSel && empId) filterSel.value = empId;
+  loadAllPayslips();
+};
+
+window.loadAllPayslips = async function() {
+  const tbody = document.getElementById('allPayslipsBody');
+  tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><div class="spinner"></div></div></td></tr>';
+  const empId = document.getElementById('payslipEmpFilter')?.value || '';
+  try {
+    const url = '/payroll/all-payslips' + (empId ? `?employee_id=${empId}` : '');
+    const d = await api.get(url);
+    const rows = d.payslips;
+    const countEl = document.getElementById('payslipListCount');
+    if (countEl) countEl.textContent = rows.length ? `(${rows.length} payslip${rows.length !== 1 ? 's' : ''})` : '';
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><div class="icon">💰</div><p>No payslips generated yet</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(r => `<tr>
+      <td><span class="badge badge-info">${r.emp_code}</span></td>
+      <td>${r.name}</td>
+      <td>${r.department}</td>
+      <td>${r.month_name}</td>
+      <td>${r.year}</td>
+      <td style="text-align:center">${r.working_days ?? '—'} / ${r.present_days ?? '—'}</td>
+      <td>${_fmt(r.gross)}</td>
+      <td style="color:var(--danger)">${_fmt(r.deductions)}</td>
+      <td style="font-weight:700;color:var(--success)">${_fmt(r.net)}</td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="downloadPayslipById(${r.payslip_id},'${r.emp_code}',${r.month},${r.year})" title="Download PDF">⬇</button>
+        <button class="btn btn-sm btn-danger" onclick="deletePayslip(${r.payslip_id})" title="Delete">🗑</button>
+      </td>
+    </tr>`).join('');
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><p>Failed to load: ${e.message}</p></div></td></tr>`;
+  }
+};
+
+window.downloadPayslipById = async function(payslipId, empCode, month, year) {
+  try {
+    await api.download(`/payroll/payslips/${payslipId}/download`, `Payslip_${empCode}_${month}_${year}.pdf`);
+  } catch(e) { toast(e.message,'error'); }
+};
+
+window.deletePayslip = async function(payslipId) {
+  if (!confirm('Delete this payslip? This cannot be undone.')) return;
+  try {
+    await api.delete(`/payroll/payslips/${payslipId}`);
+    toast('Payslip deleted','success');
+    loadAllPayslips();
+  } catch(e) { toast(e.message,'error'); }
+};
+
+// ── Letters ────────────────────────────────────────────────
+window.toggleHikeFields = function() {
+  const type = document.getElementById('letterType').value;
+  document.getElementById('hikeFields').style.display = type === 'hike_letter' ? 'block' : 'none';
+};
+window.generateLetter = async function() {
+  const empId = document.getElementById('letterEmp').value;
+  const type  = document.getElementById('letterType').value;
+  if (!empId) { toast('Select employee','warning'); return; }
+  try {
+    const body = { employee_id: parseInt(empId), letter_type: type };
+    if (type === 'hike_letter') {
+      const newCTC = parseFloat(document.getElementById('hikeCTC').value);
+      if (!newCTC) { toast('Enter new CTC for hike letter','warning'); return; }
+      body.new_ctc = newCTC;
+    }
+    const d = await api.post('/letters/generate', body);
+    toast('Letter generated!','success');
+    const letterEmpCode = getEmpCode('letterEmp');
+    await api.download(`/letters/${d.letter.id}/download`, `${type}_${letterEmpCode}.pdf`);
+    loadEmpLetters(empId);
+  } catch(e) { toast(e.message,'error'); }
+};
+
+async function loadEmpLetters(empId) {
+  if (!empId) return;
+  try {
+    const d = await api.get(`/letters/${empId}`);
+    const box = document.getElementById('recentLetters');
+    if (!d.letters.length) { box.innerHTML = '<div class="empty-state"><div class="icon">📄</div><p>No letters yet</p></div>'; return; }
+    box.innerHTML = d.letters.map(l => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--border-light)">
+        <div><div style="font-size:.85rem;font-weight:600">${l.letter_type.replace(/_/g,' ')}</div>
+          <div style="font-size:.75rem;color:var(--text-muted)">${_fmtDate(l.generated_at)}</div></div>
+        <button class="btn btn-sm btn-outline" onclick="downloadLetter(${l.id},'${l.letter_type}')">⬇️ PDF</button>
+      </div>`).join('');
+  } catch(e) {}
+}
+window.downloadLetter = (id, type) => {
+  const ec = getEmpCode('letterEmp');
+  api.download(`/letters/${id}/download`, `${type}_${ec}.pdf`);
+};
+document.getElementById('letterEmp').addEventListener('change', e => loadEmpLetters(e.target.value));
+
+// ── Documents ────────────────────────────────────────────────
+window.uploadDocument = async function() {
+  const empId = document.getElementById('docEmp').value;
+  const type  = document.getElementById('docType').value;
+  const file  = document.getElementById('docFile').files[0];
+  if (!empId || !file) { toast('Select employee and file','warning'); return; }
+  const form  = new FormData();
+  form.append('employee_id', empId);
+  form.append('doc_type', type);
+  form.append('file', file);
+  try {
+    await api.upload('/documents/upload', form);
+    toast('Document uploaded!','success');
+    loadEmployeeDocs();
+  } catch(e) { toast(e.message,'error'); }
+};
+
+window.loadEmployeeDocs = async function() {
+  const empId = document.getElementById('docEmp').value;
+  const tbody = document.getElementById('docsTableBody');
+  if (!empId) { tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>Select an employee</p></div></td></tr>'; return; }
+  try {
+    const d = await api.get(`/documents/${empId}`);
+    if (!d.documents.length) { tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>No documents uploaded</p></div></td></tr>'; return; }
+    tbody.innerHTML = d.documents.map(doc => `<tr>
+      <td>${doc.doc_type.replace(/_/g,' ')}</td>
+      <td>${doc.original_filename}</td>
+      <td>${_fmtDate(doc.uploaded_at)}</td>
+      <td>${doc.is_verified ? '<span class="badge badge-success">Verified</span>' : '<span class="badge badge-warning">Pending</span>'}</td>
+      <td>
+        <div class="d-flex gap-sm">
+          <button class="btn btn-sm btn-outline" onclick="downloadDoc(${doc.id},'${doc.original_filename}')">⬇️</button>
+          ${!doc.is_verified ? `<button class="btn btn-sm btn-success" onclick="verifyDoc(${doc.id})">✓ Verify</button>` : ''}
+        </div>
+      </td>
+    </tr>`).join('');
+  } catch(e) { toast(e.message,'error'); }
+};
+window.downloadDoc = (id,name) => api.download(`/documents/${id}/download`, name);
+window.verifyDoc = async (id) => {
+  try { await api.put(`/documents/${id}/verify`); toast('Verified!','success'); loadEmployeeDocs(); }
+  catch(e) { toast(e.message,'error'); }
+};
+
+// ── Tax ────────────────────────────────────────────────────
+function populateFY() {
+  const sel = document.getElementById('taxFY');
+  if (sel.options.length) return;
+  const yr = new Date().getFullYear();
+  for (let y = yr-3; y <= yr; y++) sel.add(new Option(`FY ${y}-${String(y+1).slice(-2)}`, y));
+  sel.value = yr-1;
+}
+
+window.loadTaxSummary = async function() {
+  const empId = document.getElementById('taxEmp').value;
+  const fy    = document.getElementById('taxFY').value;
+  if (!empId) { toast('Select employee','warning'); return; }
+  try {
+    const d = await api.get(`/tax/summary/${empId}?fy_year=${fy}`);
+    const s = d.tax_summary;
+    if (!s.new_regime) { toast('No payslips for this FY','warning'); return; }
+    const nr = s.new_regime;
+    document.getElementById('taxSummaryCards').innerHTML = `
+      <div class="card"><div style="font-size:.75rem;color:var(--text-muted)">Gross Salary</div><div style="font-size:1.5rem;font-weight:700">${_fmt(s.total_gross)}</div></div>
+      <div class="card"><div style="font-size:.75rem;color:var(--text-muted)">Taxable Income</div><div style="font-size:1.5rem;font-weight:700">${_fmt(nr.taxable_income)}</div></div>
+      <div class="card"><div style="font-size:.75rem;color:var(--text-muted)">Total Tax Payable</div><div style="font-size:1.5rem;font-weight:700">${_fmt(nr.total_tax)}</div></div>
+      <div class="card"><div style="font-size:.75rem;color:var(--text-muted)">TDS Deducted</div><div style="font-size:1.5rem;font-weight:700">${_fmt(s.total_tds_deducted)}</div></div>`;
+    document.getElementById('taxSummarySection').style.display = 'block';
+    window._taxEmpId = empId; window._taxFY = fy;
+  } catch(e) { toast(e.message,'error'); }
+};
+
+window.downloadForm16 = () => {
+  const ec = getEmpCode('taxEmp');
+  api.download(`/tax/form16/${window._taxEmpId}?fy_year=${window._taxFY}`, `Form16_${ec}_${window._taxFY}.pdf`);
+};
+
+// ── Leaves ────────────────────────────────────────────────
+window.loadLeaves = async function(status, btn) {
+  if (btn) {
+    document.querySelectorAll('#sec-leaves .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  try {
+    const d = await api.get(`/dashboard/leaves?status=${status}`);
+    const tbody = document.getElementById('leavesBody');
+    if (!d.leaves.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>No leave requests</p></div></td></tr>'; return; }
+    tbody.innerHTML = d.leaves.map(l => `<tr>
+      <td><strong>${l.employee_name}</strong><br><small style="color:var(--text-muted)">${l.emp_code}</small></td>
+      <td><span class="badge badge-info">${l.leave_type}</span></td>
+      <td>${_fmtDate(l.from_date)}</td><td>${_fmtDate(l.to_date)}</td>
+      <td>${l.days}</td><td>${l.reason || '—'}</td>
+      <td>
+        ${status==='pending' ? `
+        <div class="d-flex gap-sm">
+          <button class="btn btn-sm btn-success" onclick="approveLeave(${l.id},'approved')">✓ Approve</button>
+          <button class="btn btn-sm btn-danger" onclick="approveLeave(${l.id},'rejected')">✕</button>
+        </div>` : _badgeHtml(status)}
+      </td>
+    </tr>`).join('');
+  } catch(e) { toast(e.message,'error'); }
+};
+window.approveLeave = async (id, status) => {
+  try { await api.put(`/dashboard/leaves/${id}/approve`, { status }); toast(`Leave ${status}`,'success'); loadLeaves(status === 'approved' ? 'pending' : 'pending'); }
+  catch(e) { toast(e.message,'error'); }
+};
+
+// ── Templates ────────────────────────────────────────────────
+let editingTemplateId = null;
+async function loadTemplates() {
+  const d = await api.get('/letters/templates');
+  document.getElementById('templateList').innerHTML = d.templates.map(t => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem;border-radius:var(--radius-sm);margin-bottom:.5rem;cursor:pointer;transition:background var(--transition);background:var(--bg-surface)" onclick="editTemplate(${t.id},'${t.letter_type}')">
+      <div><div style="font-weight:600">${t.title}</div><div style="font-size:.75rem;color:var(--text-muted)">${t.letter_type}</div></div>
+      <span style="color:var(--text-muted)">✏️</span>
+    </div>`).join('');
+}
+window.editTemplate = async (id, type) => {
+  const d = await api.get(`/letters/templates/${id}`);
+  editingTemplateId = id;
+  document.getElementById('templateContent').value = d.template.content_html;
+  document.getElementById('templateEditor').style.display = 'block';
+  document.getElementById('templateEditorEmpty').style.display = 'none';
+};
+window.saveTemplate = async () => {
+  const content = document.getElementById('templateContent').value;
+  try {
+    await api.put(`/letters/templates/${editingTemplateId}`, { content_html: content });
+    toast('Template saved!','success');
+  } catch(e) { toast(e.message,'error'); }
+};
+
+// ── Helpers ────────────────────────────────────────────────
+function getEmpCode(selId) {
+  const sel = document.getElementById(selId);
+  if (!sel || !sel.selectedOptions[0]) return '';
+  return sel.selectedOptions[0].dataset.empcode || '';
+}
+
+async function populateEmpDropdown(selId, allOption = false) {
+  try {
+    const d = await api.get('/employees?per_page=200&status=all');
+    const sel = document.getElementById(selId);
+    if (!sel) return;
+    const cur = sel.value;
+    const defaultOpt = allOption ? '<option value="">All Employees</option>' : '<option value="">Select Employee...</option>';
+    sel.innerHTML = defaultOpt +
+      d.employees.map(e => `<option value="${e.id}" data-empcode="${e.emp_code}">${e.full_name} (${e.emp_code})</option>`).join('');
+    if (cur) sel.value = cur;
+  } catch(e) {}
+}
+window.openAssignSalary = (id, name) => {
+  showSection('ctc');
+  setTimeout(() => {
+    const sel = document.getElementById('ctcEmpSelect');
+    if (sel) sel.value = id;
+  }, 500);
+};
+
+// ── Departments ────────────────────────────────────────────
+window.loadDepartments = async function() {
+  try {
+    const d = await api.get('/employees/departments');
+    const depts = d.departments || [];
+    document.getElementById('deptCount').textContent = `${depts.length} department(s)`;
+    if (!depts.length) {
+      document.getElementById('deptList').innerHTML = '<div class="empty-state"><div class="icon">🏬</div><p>No departments yet. Add one!</p></div>';
+      return;
+    }
+    document.getElementById('deptList').innerHTML = depts.map(dep => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:.6rem .8rem;border:1px solid var(--border-light);border-radius:6px;margin-bottom:.5rem;background:var(--bg-card)">
+        <div>
+          <div style="font-weight:600;font-size:.95rem">${dep.name}</div>
+          ${dep.description ? `<div style="font-size:.78rem;color:var(--text-muted)">${dep.description}</div>` : ''}
+        </div>
+        <button class="btn btn-sm" style="background:rgba(244,67,54,.1);color:var(--danger);border:none;padding:.25rem .6rem;font-size:.78rem;cursor:pointer" onclick="deleteDepartment(${dep.id},'${dep.name}')">🗑 Delete</button>
+      </div>`).join('');
+  } catch(e) { toast(e.message,'error'); }
+};
+
+window.addDepartment = async function() {
+  const name = document.getElementById('deptName').value.trim();
+  if (!name) { toast('Enter a department name','warning'); return; }
+  const desc = document.getElementById('deptDesc').value.trim();
+  try {
+    await api.post('/employees/departments', { name, description: desc });
+    toast(`Department "${name}" created!`, 'success');
+    document.getElementById('deptName').value = '';
+    document.getElementById('deptDesc').value = '';
+    loadDepartments();
+    // Refresh department dropdowns elsewhere
+    loadDeptFilter();
+  } catch(e) { toast(e.message,'error'); }
+};
+
+window.deleteDepartment = async function(id, name) {
+  if (!confirm(`Delete department "${name}"? Employees in this department will be unassigned.`)) return;
+  try {
+    await api.delete(`/employees/departments/${id}`);
+    toast(`Department "${name}" deleted`, 'success');
+    loadDepartments();
+  } catch(e) { toast(e.message,'error'); }
+};
+
+// ── Bulk Upload ────────────────────────────────────────────
+window.downloadCSVTemplate = () => api.download('/payroll/bulk-upload-template', 'employee_upload_template.csv');
+window.downloadExcelTemplate = () => api.download('/payroll/bulk-upload-template-excel', 'Employee_Upload_Template.xlsx');
+
+window.bulkUploadEmployeesExcel = async function() {
+  const file = document.getElementById('bulkExcelFile').files[0];
+  if (!file) { toast('Select an Excel file (.xlsx)', 'warning'); return; }
+  const btn = document.querySelector('#sec-bulkupload .btn-primary');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Uploading…'; }
+  const form = new FormData();
+  form.append('file', file);
+  try {
+    const d = await api.upload('/payroll/bulk-upload-employees-excel', form);
+    const r = d.results;
+
+    // Summary bar
+    const hasIssues = r.failed.length || r.skipped.length;
+    let html = `
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1.25rem">
+        <div style="padding:.875rem;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);border-radius:10px;text-align:center">
+          <div style="font-size:1.6rem;font-weight:800;color:#059669">${r.created.length}</div>
+          <div style="font-size:.75rem;color:#059669;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Created</div>
+        </div>
+        <div style="padding:.875rem;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);border-radius:10px;text-align:center">
+          <div style="font-size:1.6rem;font-weight:800;color:#D97706">${r.skipped.length}</div>
+          <div style="font-size:.75rem;color:#D97706;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Skipped</div>
+        </div>
+        <div style="padding:.875rem;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:10px;text-align:center">
+          <div style="font-size:1.6rem;font-weight:800;color:#DC2626">${r.failed.length}</div>
+          <div style="font-size:.75rem;color:#DC2626;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Failed</div>
+        </div>
+      </div>`;
+
+    if (r.created.length) {
+      html += `<details open><summary style="font-weight:700;color:#059669;cursor:pointer;padding:.4rem 0">✅ Created (${r.created.length})</summary>
+        <div style="margin-top:.5rem;max-height:200px;overflow-y:auto">`;
+      html += r.created.map(c => `
+        <div style="font-size:.8rem;padding:.35rem .5rem;border-bottom:1px solid rgba(0,0,0,.06);display:flex;gap:.75rem;align-items:center">
+          <span style="font-weight:700;color:#059669;min-width:80px">${c.emp_code}</span>
+          <span style="flex:1">${c.name}</span>
+          ${c.login ? `<span style="color:#475569;font-size:.75rem">🔑 <code style="background:#f1f5f9;padding:1px 4px;border-radius:4px">${c.login}</code> / <code style="background:#f1f5f9;padding:1px 4px;border-radius:4px">${c.password}</code></span>` : ''}
+        </div>`).join('');
+      html += `</div></details>`;
+    }
+
+    if (r.skipped.length) {
+      html += `<details style="margin-top:.75rem"><summary style="font-weight:700;color:#D97706;cursor:pointer;padding:.4rem 0">⚠️ Skipped — already exist (${r.skipped.length})</summary>
+        <div style="margin-top:.5rem;max-height:160px;overflow-y:auto">`;
+      html += r.skipped.map(s => `
+        <div style="font-size:.8rem;padding:.3rem .5rem;border-bottom:1px solid rgba(0,0,0,.05)">
+          <strong>${s.name || 'Row ' + s.row}</strong> — <span style="color:#D97706">${s.reason}</span>
+        </div>`).join('');
+      html += `</div></details>`;
+    }
+
+    if (r.failed.length) {
+      html += `<details open style="margin-top:.75rem"><summary style="font-weight:700;color:#DC2626;cursor:pointer;padding:.4rem 0">❌ Failed — fix these rows (${r.failed.length})</summary>
+        <div style="margin-top:.5rem;max-height:160px;overflow-y:auto">`;
+      html += r.failed.map(f => `
+        <div style="font-size:.8rem;padding:.3rem .5rem;border-bottom:1px solid rgba(0,0,0,.05)">
+          <strong>Row ${f.row}</strong> — <span style="color:#DC2626">${f.reason}</span>
+        </div>`).join('');
+      html += `</div></details>`;
+    }
+
+    document.getElementById('bulkUploadResults').innerHTML = html;
+    toast(`${r.created.length} created, ${r.skipped.length} skipped, ${r.failed.length} failed`, r.failed.length ? 'warning' : 'success');
+
+    if (r.created.length) {
+      loadEmployees(1);              // refresh list on page 1
+      showSection('employees');      // switch to employees tab automatically
+    }
+  } catch(e) {
+    document.getElementById('bulkUploadResults').innerHTML =
+      `<div style="padding:1rem;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);border-radius:10px;color:#DC2626"><strong>Upload Error:</strong> ${e.message}</div>`;
+    toast(e.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '📤 Upload & Create Employees'; }
+  }
+};
+
+// ── Sidebar branding helper ──────────────────────────────────
+async function _applySidebarBranding(s) {
+  // Company name
+  const cname = s.company_name || 'HRMS';
+  document.getElementById('sidebarCompanyName').textContent = cname;
+  // Logo
+  const icon  = document.getElementById('sidebarLogoIcon');
+  const img   = document.getElementById('sidebarLogoImg');
+  const emoji = document.getElementById('sidebarLogoEmoji');
+  if (s.has_logo) {
+    try {
+      const token = localStorage.getItem('hrms_token');
+      const res = await fetch('/api/company/logo', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const blob = await res.blob();
+        // Revoke previous blob URL to avoid memory leak
+        if (img._blobUrl) URL.revokeObjectURL(img._blobUrl);
+        img._blobUrl = URL.createObjectURL(blob);
+        img.src = img._blobUrl;
+        img.style.display = 'block';
+        emoji.style.display = 'none';
+        icon.classList.add('has-logo');
+      } else { throw new Error('logo fetch failed'); }
+    } catch {
+      img.style.display = 'none';
+      emoji.style.display = 'block';
+      icon.classList.remove('has-logo');
+    }
+  } else {
+    img.style.display = 'none';
+    emoji.style.display = 'block';
+    icon.classList.remove('has-logo');
+  }
+}
+
+// ── Company Settings ────────────────────────────────────────
+function _setAssetPreview(previewId, deleteBtnId, hasAsset, url) {
+  const preview = document.getElementById(previewId);
+  const delBtn  = document.getElementById(deleteBtnId);
+  if (!preview) return;
+  if (hasAsset && url) {
+    preview.innerHTML = `<img src="${url}" style="max-height:60px;max-width:160px;border-radius:6px;border:1px solid var(--border);object-fit:contain;background:#f8f8f8;padding:4px">`;
+  } else if (hasAsset) {
+    preview.innerHTML = `<span style="font-size:.78rem;color:var(--success)">✅ File uploaded</span>`;
+  } else {
+    preview.innerHTML = `<span style="font-size:.78rem;color:var(--text-muted)">No file uploaded</span>`;
+  }
+  if (delBtn) delBtn.style.display = hasAsset ? 'inline-flex' : 'none';
+}
+
+window.loadCompanySettings = async function() {
+  try {
+    const d = await api.get('/company');
+    const s = d.settings;
+    ['company_name','company_address','company_pan','company_tan','company_cin',
+     'company_gstin','company_email','company_phone','company_website',
+     'signatory_name','signatory_designation'].forEach(f => {
+      const el = document.getElementById(`cs-${f}`);
+      if (el) el.value = s[f] || '';
+    });
+    // Sidebar branding
+    _applySidebarBranding(s);
+    // Logo preview (fetch blob for auth-gated endpoint)
+    if (s.has_logo) {
+      try {
+        const token = localStorage.getItem('hrms_token');
+        const res = await fetch('/api/company/logo', { headers: { 'Authorization': `Bearer ${token}` } });
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          _setAssetPreview('csLogoPreview', 'csLogoDeleteBtn', true, url);
+        } else { _setAssetPreview('csLogoPreview', 'csLogoDeleteBtn', false); }
+      } catch { _setAssetPreview('csLogoPreview', 'csLogoDeleteBtn', false); }
+    } else { _setAssetPreview('csLogoPreview', 'csLogoDeleteBtn', false); }
+    // Signature & Stamp — show status only (no public URL)
+    _setAssetPreview('csSignPreview',  'csSignDeleteBtn',  s.has_signature, null);
+    _setAssetPreview('csStampPreview', 'csStampDeleteBtn', s.has_stamp,     null);
+    // Payslip visibility toggles
+    const sigToggle   = document.getElementById('csShowSignature');
+    const stampToggle = document.getElementById('csShowStamp');
+    if (sigToggle)   sigToggle.checked   = s.show_signature_on_payslip !== false;
+    if (stampToggle) stampToggle.checked = s.show_stamp_on_payslip     !== false;
+    // Payslip template
+    const tpl = s.payslip_template || 'classic';
+    document.querySelectorAll('input[name="payslipTpl"]').forEach(r => {
+      r.checked = (r.value === tpl);
+      r.closest('label').style.borderColor = r.value === tpl ? 'var(--violet)' : 'var(--border-light)';
+    });
+  } catch(e) { toast(e.message, 'error'); }
+};
+
+window.selectPayslipTemplate = function(val) {
+  document.querySelectorAll('input[name="payslipTpl"]').forEach(r => {
+    r.checked = (r.value === val);
+    r.closest('label').style.borderColor = r.value === val ? 'var(--violet)' : 'var(--border-light)';
+  });
+};
+
+window.savePayslipTemplate = async function() {
+  const sel = document.querySelector('input[name="payslipTpl"]:checked');
+  if (!sel) { toast('Select a template', 'warning'); return; }
+  try {
+    await api.put('/company', { payslip_template: sel.value });
+    toast('Payslip template saved!', 'success');
+  } catch(e) { toast(e.message, 'error'); }
+};
+
+window.saveCompanySettings = async function() {
+  const get = id => document.getElementById(`cs-${id}`)?.value || '';
+  try {
+    await api.put('/company', {
+      company_name: get('company_name'), company_address: get('company_address'),
+      company_pan: get('company_pan'), company_tan: get('company_tan'),
+      company_cin: get('company_cin'), company_gstin: get('company_gstin'),
+      company_email: get('company_email'), company_phone: get('company_phone'),
+      company_website: get('company_website'),
+      signatory_name: get('signatory_name'), signatory_designation: get('signatory_designation')
+    });
+    toast('Company settings saved!', 'success');
+    document.getElementById('sidebarCompanyName').textContent = get('company_name') || 'HRMS';
+  } catch(e) { toast(e.message, 'error'); }
+};
+
+window.changeAdminPassword = async function() {
+  const current = document.getElementById('cp-current')?.value || '';
+  const newPw   = document.getElementById('cp-new')?.value || '';
+  const confirm = document.getElementById('cp-confirm')?.value || '';
+  if (!current || !newPw || !confirm) { toast('All fields are required', 'error'); return; }
+  if (newPw !== confirm) { toast('New passwords do not match', 'error'); return; }
+  if (newPw.length < 6) { toast('Password must be at least 6 characters', 'error'); return; }
+  try {
+    await api.post('/auth/change-password', { current_password: current, new_password: newPw });
+    toast('Password updated successfully!', 'success');
+    document.getElementById('cp-current').value = '';
+    document.getElementById('cp-new').value = '';
+    document.getElementById('cp-confirm').value = '';
+  } catch(e) { toast(e.message, 'error'); }
+};
+
+window.savePayslipVisibility = async function() {
+  const showSig   = document.getElementById('csShowSignature')?.checked ?? true;
+  const showStamp = document.getElementById('csShowStamp')?.checked ?? true;
+  try {
+    await api.put('/company', { show_signature_on_payslip: showSig, show_stamp_on_payslip: showStamp });
+    toast('Payslip visibility saved!', 'success');
+  } catch(e) { toast(e.message, 'error'); }
+};
+
+window.uploadCompanyFile = async function(type, inputId) {
+  const file = document.getElementById(inputId).files[0];
+  if (!file) { toast('Select a file first', 'warning'); return; }
+  const form = new FormData();
+  form.append('file', file);
+  try {
+    await api.upload(`/company/${type}`, form);
+    toast(`${type.charAt(0).toUpperCase()+type.slice(1)} uploaded!`, 'success');
+    loadCompanySettings();
+  } catch(e) { toast(e.message, 'error'); }
+};
+
+window.deleteCompanyFile = async function(type) {
+  const labels = { logo: 'logo', signature: 'signature', stamp: 'stamp' };
+  if (!confirm(`Delete the ${labels[type]}? This cannot be undone.`)) return;
+  try {
+    await api.delete(`/company/${type}`);
+    toast(`${labels[type].charAt(0).toUpperCase()+labels[type].slice(1)} deleted`, 'success');
+    loadCompanySettings();
+  } catch(e) { toast(e.message, 'error'); }
+};
+
+// ── User Management ────────────────────────────────────────
+async function loadUsers() {
+  const tbody = document.getElementById('usersTableBody');
+  tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="spinner"></div></div></td></tr>';
+  try {
+    const d = await api.get('/users');
+    if (!d.users.length) {
+      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="icon">🔑</div><p>No users found</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = d.users.map(u => `
+      <tr>
+        <td>
+          <div class="d-flex align-center gap-sm">
+            <div class="emp-avatar">${_getInitials(u.employee_name || u.email)}</div>
+            <div><div style="font-weight:600">${u.employee_name || 'Admin'}</div><div style="font-size:.78rem;color:var(--text-muted)">${u.emp_code || '-'}</div></div>
+          </div>
+        </td>
+        <td>${u.email}</td>
+        <td><span class="badge ${u.role === 'admin' ? 'badge-info' : 'badge-success'}">${u.role}</span></td>
+        <td>${u.employee_name && u.employee_name !== 'Admin' ? u.department + ' / ' + u.designation : 'System'}</td>
+        <td>${u.is_active ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Inactive</span>'}</td>
+        <td style="font-size:.8rem">${u.last_login ? _fmtDate(u.last_login) : 'Never'}</td>
+        <td>
+          <div class="d-flex gap-sm">
+            <button class="btn btn-sm btn-outline" onclick="resetUserPassword(${u.id},'${u.email}')" title="Reset Password">🔄</button>
+            <button class="btn btn-sm ${u.is_active ? 'btn-danger' : 'btn-success'}" onclick="toggleUserActive(${u.id},'${u.email}')" title="${u.is_active ? 'Deactivate' : 'Activate'}">${u.is_active ? '⏸' : '▶'}</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  } catch(e) { toast(e.message, 'error'); }
+}
+window.loadUsers = loadUsers;
+
+window.resetUserPassword = async function(userId, email) {
+  const newPw = prompt(`Reset password for ${email}\nLeave blank for auto-generated password, or enter a new one:`);
+  if (newPw === null) return; // cancelled
+  try {
+    const body = newPw ? { new_password: newPw } : {};
+    const d = await api.post(`/users/${userId}/reset-password`, body);
+    // Show credentials
+    const creds = d.credentials;
+    const credHtml = `<div style="text-align:center;padding:1rem">
+      <div style="font-size:2rem;margin-bottom:.5rem">🔑</div>
+      <h3 style="margin-bottom:1rem">Password Reset Successful</h3>
+      <div style="background:var(--bg-surface);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;text-align:left">
+        <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border-light)">
+          <span style="color:var(--text-secondary)">Email</span>
+          <strong>${creds.email}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:.5rem 0">
+          <span style="color:var(--text-secondary)">New Password</span>
+          <strong style="color:var(--success)">${creds.password}</strong>
+        </div>
+      </div>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-top:.75rem">Share this password with the user securely.</p>
+    </div>`;
+    document.getElementById('empDetailBody').innerHTML = credHtml;
+    document.querySelector('#modalEmpDetail .modal-title').textContent = 'Password Reset';
+    openModal('modalEmpDetail');
+    loadUsers();
+  } catch(e) { toast(e.message, 'error'); }
+};
+
+window.toggleUserActive = async function(userId, email) {
+  if (!confirm(`Toggle active status for ${email}?`)) return;
+  try {
+    const d = await api.post(`/users/${userId}/toggle-active`, {});
+    toast(d.message, 'success');
+    loadUsers();
+  } catch(e) { toast(e.message, 'error'); }
+};
+
+window.openCreateUserModal = async function() {
+  try {
+    const d = await api.get('/users/unlinked-employees');
+    let empOptions = '<option value="">No employee (admin only)</option>';
+    empOptions += d.employees.map(e => `<option value="${e.id}" data-email="${e.personal_email || ''}">${e.full_name} (${e.emp_code})</option>`).join('');
+    const html = `<div style="padding:1rem">
+      <h3 style="margin-bottom:1rem">Create User Account</h3>
+      <div class="form-group">
+        <label class="form-label">Link to Employee</label>
+        <select id="newUserEmp" class="form-control" onchange="prefillUserEmail()">${empOptions}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input type="email" id="newUserEmail" class="form-control" placeholder="user@company.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password (leave blank for auto-generated)</label>
+        <input type="text" id="newUserPassword" class="form-control" placeholder="Auto-generated if blank">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        <select id="newUserRole" class="form-control">
+          <option value="employee">Employee</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <button class="btn btn-primary w-full" onclick="createUser()">Create User</button>
+    </div>`;
+    document.getElementById('empDetailBody').innerHTML = html;
+    document.querySelector('#modalEmpDetail .modal-title').textContent = 'Create User Account';
+    openModal('modalEmpDetail');
+  } catch(e) { toast(e.message, 'error'); }
+};
+
+window.prefillUserEmail = function() {
+  const sel = document.getElementById('newUserEmp');
+  const opt = sel.options[sel.selectedIndex];
+  const email = opt?.dataset?.email || '';
+  if (email) document.getElementById('newUserEmail').value = email;
+};
+
+window.createUser = async function() {
+  const email = document.getElementById('newUserEmail').value.trim();
+  if (!email) { toast('Email is required', 'warning'); return; }
+  try {
+    const body = {
+      email,
+      password: document.getElementById('newUserPassword').value || undefined,
+      role: document.getElementById('newUserRole').value,
+      employee_id: document.getElementById('newUserEmp').value || undefined
+    };
+    const d = await api.post('/users', body);
+    const creds = d.credentials;
+    const credHtml = `<div style="text-align:center;padding:1rem">
+      <div style="font-size:2rem;margin-bottom:.5rem">✅</div>
+      <h3 style="margin-bottom:1rem">User Created</h3>
+      <div style="background:var(--bg-surface);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1.5rem;text-align:left">
+        <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border-light)">
+          <span style="color:var(--text-secondary)">Email</span>
+          <strong>${creds.email}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:.5rem 0">
+          <span style="color:var(--text-secondary)">Password</span>
+          <strong style="color:var(--success)">${creds.password}</strong>
+        </div>
+      </div>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-top:.75rem">Share these credentials securely.</p>
+    </div>`;
+    document.getElementById('empDetailBody').innerHTML = credHtml;
+    document.querySelector('#modalEmpDetail .modal-title').textContent = 'User Credentials';
+    loadUsers();
+  } catch(e) { toast(e.message, 'error'); }
+};
+
+// ── Init ────────────────────────────────────────────────────
+async function init() {
+  await loadDeptFilter();
+  await loadOverview();
+  // Load sidebar branding on startup
+  try {
+    const d = await api.get('/company');
+    _applySidebarBranding(d.settings);
+  } catch(e) { /* silently ignore if no company settings yet */ }
+}
+init().catch(console.error);
+</script>
+</body>
+</html>

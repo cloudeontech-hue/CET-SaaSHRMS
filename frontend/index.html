@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudEon Tech — Login</title>
+  <meta name="description" content="Login to CloudEon Tech HRMS — Human Resource Management System">
+  <link rel="stylesheet" href="/css/main.css?v=5">
+  <style>
+    body { display: flex; min-height: 100vh; overflow: hidden; background: #fff; }
+
+    /* ── Left panel — gradient ── */
+    .login-left {
+      flex: 1;
+      background: linear-gradient(160deg, #3B0764 0%, #4C1D95 35%, #4338CA 75%, #312E81 100%);
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 3rem; position: relative; overflow: hidden;
+    }
+    .login-left::before {
+      content: ''; position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(167,139,250,0.25) 0%, transparent 65%);
+      top: 20%; left: 10%;
+      animation: pulse 5s ease-in-out infinite;
+    }
+    .login-left::after {
+      content: ''; position: absolute;
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 65%);
+      bottom: 10%; right: 5%;
+      animation: pulse 5s ease-in-out infinite reverse;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity:.5; }
+      50% { transform: scale(1.15); opacity:1; }
+    }
+    .login-branding { position: relative; z-index: 1; text-align: center; max-width: 440px; }
+    .login-logo {
+      width: 80px; height: 80px;
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 22px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; margin: 0 auto 2rem;
+      box-shadow: 0 0 60px rgba(139,92,246,0.5);
+      overflow: hidden;
+    }
+    .login-logo img {
+      width: 100%; height: 100%; object-fit: contain; padding: 6px;
+    }
+    .login-branding h1 {
+      font-size: 2.6rem; font-weight: 800;
+      color: #fff;
+      margin-bottom: 1rem;
+      line-height: 1.15;
+    }
+    .login-branding p { color: rgba(255,255,255,0.72); font-size: .95rem; line-height: 1.8; }
+    .feature-list { margin-top: 2.5rem; display: flex; flex-direction: column; gap: .875rem; text-align: left; }
+    .feature-item { display: flex; align-items: center; gap: .75rem; color: rgba(255,255,255,0.75); font-size: .875rem; }
+    .feature-item .dot {
+      width: 8px; height: 8px;
+      background: linear-gradient(135deg, #A78BFA, #818CF8);
+      border-radius: 50%; flex-shrink: 0;
+    }
+
+    /* ── Right panel — form ── */
+    .login-right {
+      width: 500px; background: #fff;
+      display: flex; align-items: center; justify-content: center; padding: 2.5rem;
+    }
+    .login-form-wrap { width: 100%; max-width: 400px; }
+    .login-form-wrap h2 { font-size: 1.8rem; font-weight: 800; color: #0F172A; margin-bottom: .4rem; }
+    .login-form-wrap > p { color: #64748B; font-size: .9rem; margin-bottom: 2rem; }
+
+    .role-tabs {
+      display: flex; border-radius: 12px; overflow: hidden;
+      border: 1.5px solid #E2E8F0; margin-bottom: 2rem;
+      background: #F8FAFF;
+    }
+    .role-tab {
+      flex: 1; padding: .7rem 1rem; font-size: .85rem; font-weight: 600;
+      cursor: pointer; background: transparent; border: none; color: #94A3B8;
+      transition: all .2s; font-family: inherit;
+    }
+    .role-tab.active {
+      background: linear-gradient(135deg, #7C3AED, #4F46E5);
+      color: #fff; border-radius: 10px; margin: 3px;
+      box-shadow: 0 4px 12px rgba(124,58,237,0.3);
+    }
+
+    .form-group { margin-bottom: 1.1rem; }
+    .form-label { display: block; font-size: .78rem; font-weight: 600; color: #475569; margin-bottom: .45rem; text-transform: uppercase; letter-spacing: .06em; }
+    .form-control {
+      width: 100%; background: #F8FAFF; border: 1.5px solid #E2E8F0;
+      border-radius: 10px; padding: .7rem .9rem; color: #0F172A;
+      font-size: .9rem; outline: none; transition: all .2s; font-family: inherit;
+    }
+    .form-control:focus { border-color: #8B5CF6; background: #fff; box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
+    .form-control::placeholder { color: #94A3B8; }
+
+    .login-btn {
+      width: 100%; padding: .9rem; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #7C3AED, #4F46E5);
+      color: #fff; font-size: .95rem; font-weight: 700; cursor: pointer; font-family: inherit;
+      transition: all .2s; margin-top: .75rem;
+      display: flex; align-items: center; justify-content: center; gap: .5rem;
+      box-shadow: 0 4px 18px rgba(124,58,237,0.38);
+    }
+    .login-btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(124,58,237,0.45); }
+
+    .demo-creds {
+      margin-top: 1.5rem; padding: 1rem 1.1rem;
+      background: rgba(124,58,237,0.06); border: 1.5px solid rgba(124,58,237,0.15);
+      border-radius: 12px; font-size: .8rem; color: #64748B;
+    }
+    .demo-creds strong { color: #7C3AED; }
+    .error-msg { color: #EF4444; font-size: .82rem; margin-top: .75rem; text-align: center; display: none; }
+    .error-msg.show { display: block; }
+
+    @media (max-width: 900px) { .login-left { display: none; } .login-right { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="login-left">
+    <div class="login-branding">
+      <div class="login-logo" id="loginLogo">🏢</div>
+      <h1 id="loginCompanyName">CloudEon Tech Pvt Ltd.</h1>
+      <p>Complete HR Management System tailored for Indian enterprises. Manage employees, payroll, compliance and more.</p>
+      <div class="feature-list">
+        <div class="feature-item"><div class="dot"></div><span>Indian CTC &amp; Payroll (FY 2024-25)</span></div>
+        <div class="feature-item"><div class="dot"></div><span>Offer, Experience &amp; Relieving Letters</span></div>
+        <div class="feature-item"><div class="dot"></div><span>Form-16 &amp; Tax Compliance</span></div>
+        <div class="feature-item"><div class="dot"></div><span>Employee Self-Service Portal</span></div>
+        <div class="feature-item"><div class="dot"></div><span>PF, Gratuity, Professional Tax</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-form-wrap">
+      <h2>Welcome back 👋</h2>
+      <p>Sign in to your account to continue</p>
+      <div class="role-tabs">
+        <button class="role-tab active" id="tab-admin" onclick="switchRole('admin')">🛡️ HR Admin</button>
+        <button class="role-tab" id="tab-employee" onclick="switchRole('employee')">👤 Employee</button>
+      </div>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="email" class="form-control" placeholder="you@company.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div style="position:relative">
+            <input type="password" id="password" class="form-control" placeholder="Enter your password" required style="padding-right:3rem">
+            <button type="button" onclick="togglePwd()" style="position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);font-size:1rem;cursor:pointer" id="pwdToggle">👁️</button>
+          </div>
+        </div>
+        <p class="error-msg" id="errorMsg"></p>
+        <button type="submit" class="login-btn" id="loginBtn">
+          <span id="loginBtnText">Sign In →</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ── Tenant detection: read ?_tenant= and persist to localStorage ──
+    (function() {
+      const p = new URLSearchParams(window.location.search);
+      const slug = p.get('_tenant');
+      if (slug) localStorage.setItem('hrms_tenant', slug);
+    })();
+    function _tenant() { return localStorage.getItem('hrms_tenant') || null; }
+    function _tenantHeaders(extra) {
+      const h = Object.assign({'Content-Type':'application/json'}, extra || {});
+      const t = _tenant(); if (t) h['X-Tenant'] = t;
+      return h;
+    }
+    function _tenantUrl(path) {
+      const t = _tenant();
+      return t ? `${path}?_tenant=${t}` : path;
+    }
+
+    if (localStorage.getItem('hrms_token')) {
+      const u = JSON.parse(localStorage.getItem('hrms_user') || '{}');
+      window.location.href = u.role === 'admin' ? _tenantUrl('/dashboard') : _tenantUrl('/portal');
+    }
+
+    // Fetch company branding (logo + name) for login page
+    (async function loadBranding() {
+      try {
+        const res = await fetch('/api/company/branding', { headers: _tenantHeaders({}) });
+        if (!res.ok) return;
+        const d = await res.json();
+        if (d.company_name) document.getElementById('loginCompanyName').textContent = d.company_name;
+        if (d.has_logo) {
+          document.getElementById('loginLogo').innerHTML =
+            '<img src="/api/company/logo-public" alt="Logo">';
+        }
+      } catch(e) { /* keep defaults */ }
+    })();
+
+    let showPwd = false;
+    function togglePwd() {
+      showPwd = !showPwd;
+      document.getElementById('password').type = showPwd ? 'text' : 'password';
+      document.getElementById('pwdToggle').textContent = showPwd ? '🙈' : '👁️';
+    }
+    function switchRole(role) {
+      document.getElementById('tab-admin').classList.toggle('active', role === 'admin');
+      document.getElementById('tab-employee').classList.toggle('active', role === 'employee');
+      document.getElementById('email').value = '';
+      document.getElementById('password').value = '';
+    }
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const txt = document.getElementById('loginBtnText');
+      const err = document.getElementById('errorMsg');
+      btn.disabled = true;
+      txt.innerHTML = '<div class="spinner"></div>';
+      err.classList.remove('show');
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: _tenantHeaders(),
+          body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        localStorage.setItem('hrms_token', data.token);
+        localStorage.setItem('hrms_user', JSON.stringify(data.user));
+        window.location.href = data.user.role === 'admin' ? _tenantUrl('/dashboard') : _tenantUrl('/portal');
+      } catch(ex) {
+        err.textContent = ex.message; err.classList.add('show');
+        btn.disabled = false; txt.textContent = 'Sign In →';
+      }
+    }
+    // Pre-fill admin on load
+    switchRole('admin');
+  </script>
+</body>
+</html>

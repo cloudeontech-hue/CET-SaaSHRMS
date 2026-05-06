@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual Environment
+venv/
+env/
+.venv/
+.env
+
+# Database (contains real employee data — do not push)
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated PDFs (payslips, letters, form16)
+static/generated/
+generated/
+*.pdf
+
+# uploads/ is intentionally tracked (logo, stamp, signature needed for deployment
+
+# Secrets / Config
+.env
+*.env
+config.local.py
+instance/
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+.vercel

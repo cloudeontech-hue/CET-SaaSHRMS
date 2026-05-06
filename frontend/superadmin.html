@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Super Admin — Tenant Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #0F0A1E; color: #E2E8F0; min-height: 100vh; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .login-card { background: #1A1033; border: 1px solid rgba(139,92,246,0.25); border-radius: 18px; padding: 2.5rem; width: 380px; box-shadow: 0 0 60px rgba(124,58,237,0.2); }
+    .login-card h1 { font-size: 1.5rem; font-weight: 800; color: #fff; margin-bottom: .25rem; }
+    .login-card p { color: #94A3B8; font-size: .85rem; margin-bottom: 2rem; }
+    .login-card label { display: block; font-size: .8rem; font-weight: 600; color: #94A3B8; margin-bottom: .35rem; }
+    .login-card input { width: 100%; padding: .7rem 1rem; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(139,92,246,0.3); border-radius: 10px; color: #fff; font-family: inherit; font-size: .9rem; margin-bottom: 1rem; }
+    .login-card input:focus { outline: none; border-color: #8B5CF6; }
+    .btn-sa { width: 100%; padding: .8rem; background: linear-gradient(135deg,#7C3AED,#4F46E5); border: none; border-radius: 10px; color: #fff; font-weight: 700; font-size: .95rem; cursor: pointer; font-family: inherit; }
+    .err { color: #F87171; font-size: .82rem; margin-top: .75rem; }
+    .dashboard { display: none; min-height: 100vh; }
+    .topbar { height: 60px; background: #1A1033; border-bottom: 1px solid rgba(139,92,246,0.2); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; }
+    .topbar h2 { font-size: 1rem; font-weight: 700; color: #fff; }
+    .topbar-right { display: flex; align-items: center; gap: 1rem; }
+    .badge-sa { background: rgba(139,92,246,0.2); color: #A78BFA; font-size: .75rem; font-weight: 700; padding: .25rem .75rem; border-radius: 99px; }
+    .logout-btn { background: none; border: 1px solid rgba(255,255,255,0.15); color: #94A3B8; padding: .4rem .9rem; border-radius: 8px; font-size: .82rem; cursor: pointer; font-family: inherit; }
+    .logout-btn:hover { background: rgba(255,255,255,0.05); }
+    .content { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .section-head h3 { font-size: 1.2rem; font-weight: 700; color: #fff; }
+    .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: #1A1033; border: 1px solid rgba(139,92,246,0.15); border-radius: 14px; padding: 1.25rem 1.5rem; }
+    .stat-card .label { font-size: .75rem; font-weight: 600; color: #94A3B8; text-transform: uppercase; letter-spacing: .08em; }
+    .stat-card .value { font-size: 2rem; font-weight: 800; color: #fff; margin-top: .25rem; }
+    .stat-card .value span { font-size: .95rem; font-weight: 500; color: #A78BFA; }
+    .card { background: #1A1033; border: 1px solid rgba(139,92,246,0.15); border-radius: 14px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: rgba(124,58,237,0.15); color: #A78BFA; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: .8rem 1rem; text-align: left; white-space: nowrap; }
+    td { padding: .85rem 1rem; border-top: 1px solid rgba(255,255,255,0.05); font-size: .875rem; color: #CBD5E1; vertical-align: middle; }
+    tr:hover td { background: rgba(124,58,237,0.05); }
+    .badge { display: inline-block; padding: .2rem .65rem; border-radius: 99px; font-size: .7rem; font-weight: 700; }
+    .badge-active { background: rgba(16,185,129,0.15); color: #34D399; }
+    .badge-inactive { background: rgba(239,68,68,0.15); color: #F87171; }
+    .badge-plan { background: rgba(139,92,246,0.15); color: #A78BFA; }
+    .actions-cell { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .btn-sm { padding: .3rem .65rem; border-radius: 7px; font-size: .72rem; font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: opacity .15s; white-space: nowrap; }
+    .btn-sm:hover { opacity: .8; }
+    .btn-danger  { background: rgba(239,68,68,0.15);  color: #F87171; }
+    .btn-success { background: rgba(16,185,129,0.15); color: #34D399; }
+    .btn-edit    { background: rgba(59,130,246,0.15); color: #60A5FA; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 500; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #1A1033; border: 1px solid rgba(139,92,246,0.3); border-radius: 18px; padding: 2rem; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+    .modal h3 { font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 1.25rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-group label { display: block; font-size: .78rem; font-weight: 600; color: #94A3B8; margin-bottom: .3rem; }
+    .form-group input, .form-group select { width: 100%; padding: .65rem 1rem; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(139,92,246,0.25); border-radius: 9px; color: #fff; font-family: inherit; font-size: .875rem; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #8B5CF6; }
+    .form-group select option { background: #1A1033; }
+    .form-group input::placeholder { color: #475569; }
+    .hint { font-size: .72rem; color: #475569; margin-top: .25rem; }
+    .modal-footer { display: flex; gap: .75rem; margin-top: 1.25rem; }
+    .btn-primary-modal { flex: 1; padding: .75rem; background: linear-gradient(135deg,#7C3AED,#4F46E5); border: none; border-radius: 9px; color: #fff; font-weight: 700; font-family: inherit; cursor: pointer; font-size: .9rem; }
+    .btn-warning-modal { flex: 1; padding: .75rem; background: linear-gradient(135deg,#B45309,#D97706); border: none; border-radius: 9px; color: #fff; font-weight: 700; font-family: inherit; cursor: pointer; font-size: .9rem; }
+    .btn-cancel { padding: .75rem 1.25rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 9px; color: #94A3B8; font-family: inherit; cursor: pointer; font-size: .9rem; }
+    .add-btn { padding: .6rem 1.25rem; background: linear-gradient(135deg,#7C3AED,#4F46E5); border: none; border-radius: 10px; color: #fff; font-weight: 700; font-size: .875rem; cursor: pointer; font-family: inherit; }
+    .pw-strength { height: 4px; border-radius: 2px; margin-top: .4rem; transition: all .3s; background: transparent; }
+    .pw-label { font-size: .7rem; margin-top: .2rem; font-weight: 600; min-height: 1em; }
+    .section-divider { border: none; border-top: 1px solid rgba(139,92,246,0.15); margin: 1.5rem 0; }
+    .modal-section-title { font-size: .7rem; font-weight: 700; color: #A78BFA; text-transform: uppercase; letter-spacing: .1em; margin-bottom: .85rem; }
+    .login-link { font-size: .72rem; color: #60A5FA; cursor: pointer; text-decoration: underline; white-space: nowrap; }
+    .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; padding: .75rem 1.25rem; border-radius: 10px; font-size: .875rem; font-weight: 600; z-index: 999; opacity: 0; transition: opacity .3s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    .toast.success { background: #065F46; color: #34D399; }
+    .toast.error   { background: #7F1D1D; color: #F87171; }
+    .toast.info    { background: #1E3A5F; color: #60A5FA; }
+    .empty { text-align: center; padding: 3rem; color: #475569; }
+  </style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <h1>🛡️ Super Admin</h1>
+    <p>Tenant management portal — restricted access</p>
+    <label>Email</label>
+    <input type="email" id="saEmail" placeholder="superadmin@hrms.com">
+    <label>Password</label>
+    <input type="password" id="saPassword" placeholder="Password">
+    <button class="btn-sa" onclick="saLogin()">Sign In</button>
+    <div class="err" id="saErr"></div>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div class="dashboard" id="dashboard">
+  <div class="topbar">
+    <h2>🛡️ Super Admin &nbsp;·&nbsp; Tenant Manager</h2>
+    <div class="topbar-right">
+      <span class="badge-sa" id="saEmailBadge"></span>
+      <button class="logout-btn" onclick="saLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="stats">
+      <div class="stat-card"><div class="label">Total Tenants</div><div class="value" id="statTotal">—</div></div>
+      <div class="stat-card"><div class="label">Active</div><div class="value" id="statActive">— <span>active</span></div></div>
+      <div class="stat-card"><div class="label">Inactive</div><div class="value" id="statInactive">— <span>inactive</span></div></div>
+    </div>
+    <div class="section-head">
+      <h3>Tenants</h3>
+      <button class="add-btn" onclick="openNewModal()">+ New Tenant</button>
+    </div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Company</th><th>Slug</th><th>Admin Email</th><th>Plan</th><th>Status</th><th>Login Link</th><th>Created</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="tenantBody"></tbody>
+      </table>
+      <div class="empty" id="emptyMsg" style="display:none">No tenants yet. Create your first one.</div>
+    </div>
+  </div>
+</div>
+
+<!-- New Tenant Modal -->
+<div class="modal-overlay" id="newModalOverlay">
+  <div class="modal">
+    <h3>➕ Provision New Tenant</h3>
+    <div class="form-grid">
+      <div class="form-group full"><label>Company Name</label><input id="ntName" placeholder="Acme Ltd." oninput="autoSlug(this.value)"></div>
+      <div class="form-group"><label>Slug (subdomain) <span style="color:#475569;font-weight:400">— auto-filled</span></label><input id="ntSlug" placeholder="acme" oninput="this.dataset.manualEdit='1';this.value=this.value.toLowerCase().replace(/[^a-z0-9-]/g,'')"></div>
+      <div class="form-group"><label>Plan</label>
+        <select id="ntPlan"><option value="starter">Starter</option><option value="pro">Pro</option><option value="enterprise">Enterprise</option></select>
+      </div>
+      <div class="form-group"><label>Admin Email</label><input id="ntEmail" type="email" placeholder="admin@acme.com"></div>
+      <div class="form-group">
+        <label>Admin Password</label>
+        <input id="ntPassword" type="password" placeholder="Min 8 chars" oninput="checkStrength(this,'ntBar','ntLbl')">
+        <div class="pw-strength" id="ntBar"></div>
+        <div class="pw-label"   id="ntLbl"></div>
+      </div>
+      <div class="form-group full"><label>DB URL <span style="color:#475569;font-weight:400">(optional)</span></label><input id="ntDbUrl" placeholder="postgresql://user:pass@host/db  — leave blank for SQLite"></div>
+    </div>
+    <div class="err" id="newErr"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeNewModal()">Cancel</button>
+      <button class="btn-primary-modal" onclick="createTenant()">Provision Tenant</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Tenant Modal -->
+<div class="modal-overlay" id="editModalOverlay">
+  <div class="modal">
+    <h3>✏️ Edit Tenant</h3>
+
+    <div class="modal-section-title">📋 Tenant Details</div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Company Name</label><input id="etName"></div>
+      <div class="form-group"><label>Slug (read-only)</label><input id="etSlug" readonly style="opacity:.45;cursor:not-allowed"></div>
+      <div class="form-group"><label>Plan</label>
+        <select id="etPlan"><option value="starter">Starter</option><option value="pro">Pro</option><option value="enterprise">Enterprise</option></select>
+      </div>
+      <div class="form-group"><label>Admin Email</label><input id="etAdminEmail" type="email" placeholder="admin@company.com"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="etStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+      </div>
+      <div class="form-group full">
+        <label>DB URL</label>
+        <input id="etDbUrl" placeholder="Leave blank to keep existing URL">
+        <div class="hint">⚠️ Only change this if you are migrating to a new database</div>
+      </div>
+    </div>
+    <div class="err" id="editErr"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+      <button class="btn-primary-modal" onclick="saveTenantEdit()">💾 Save Changes</button>
+    </div>
+
+    <hr class="section-divider">
+
+    <div class="modal-section-title">🔑 Reset Admin Password</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Admin Email</label>
+        <input id="etResetEmail" type="email" placeholder="admin@company.com">
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input id="etNewPw" type="password" placeholder="Min 6 characters" oninput="checkStrength(this,'etBar','etLbl')">
+        <div class="pw-strength" id="etBar"></div>
+        <div class="pw-label"   id="etLbl"></div>
+      </div>
+    </div>
+    <div class="err" id="resetErr"></div>
+    <div class="modal-footer">
+      <button class="btn-warning-modal" onclick="resetPassword()">🔑 Reset Password</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const SA_KEY = 'sa_token', SA_EMAIL_KEY = 'sa_email';
+  let _editSlug = null;
+
+  async function saLogin() {
+    const email = document.getElementById('saEmail').value.trim();
+    const pw    = document.getElementById('saPassword').value;
+    const err   = document.getElementById('saErr');
+    err.textContent = '';
+    try {
+      const res = await fetch('/api/superadmin/login', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({email, password:pw})
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error);
+      localStorage.setItem(SA_KEY, d.token);
+      localStorage.setItem(SA_EMAIL_KEY, d.email);
+      showDashboard();
+    } catch(e) { err.textContent = e.message; }
+  }
+
+  function saLogout() {
+    localStorage.removeItem(SA_KEY); localStorage.removeItem(SA_EMAIL_KEY);
+    document.getElementById('loginWrap').style.display  = 'flex';
+    document.getElementById('dashboard').style.display = 'none';
+  }
+
+  function getToken() { return localStorage.getItem(SA_KEY); }
+
+  async function apiFetch(method, path, body) {
+    const res = await fetch('/api/superadmin' + path, {
+      method, headers:{'Content-Type':'application/json','Authorization':'Bearer '+getToken()},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || 'Request failed');
+    return d;
+  }
+
+  function showDashboard() {
+    document.getElementById('loginWrap').style.display  = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    document.getElementById('saEmailBadge').textContent = localStorage.getItem(SA_EMAIL_KEY)||'';
+    loadTenants();
+  }
+
+  async function loadTenants() {
+    try {
+      const {tenants} = await apiFetch('GET','/tenants');
+      const active = tenants.filter(t=>t.is_active).length;
+      document.getElementById('statTotal').textContent   = tenants.length;
+      document.getElementById('statActive').innerHTML    = `${active} <span>active</span>`;
+      document.getElementById('statInactive').innerHTML  = `${tenants.length-active} <span>inactive</span>`;
+      const body = document.getElementById('tenantBody');
+      body.innerHTML = '';
+      document.getElementById('emptyMsg').style.display = tenants.length ? 'none':'block';
+      tenants.forEach(t => {
+        const loginUrl = `${window.location.origin}/?_tenant=${t.slug}`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><b style="color:#fff">${esc(t.name)}</b></td>
+          <td><code style="color:#A78BFA;font-size:.78rem">${esc(t.slug)}</code></td>
+          <td style="font-size:.82rem">${esc(t.admin_email||'—')}</td>
+          <td><span class="badge badge-plan">${esc(t.plan)}</span></td>
+          <td><span class="badge ${t.is_active?'badge-active':'badge-inactive'}">${t.is_active?'Active':'Inactive'}</span></td>
+          <td><span class="login-link" onclick="copyLink('${loginUrl}')" title="${loginUrl}">📋 Copy Link</span></td>
+          <td style="font-size:.75rem;color:#64748B">${t.created_at?t.created_at.split('T')[0]:'—'}</td>
+          <td><div class="actions-cell">
+            <button class="btn-sm btn-edit" onclick='openEditModal(${JSON.stringify(t)})'>✏️ Edit</button>
+            ${t.is_active
+              ? `<button class="btn-sm btn-danger"  onclick="quickToggle('${t.slug}',false)">Deactivate</button>`
+              : `<button class="btn-sm btn-success" onclick="quickToggle('${t.slug}',true)">Activate</button>`}
+          </div></td>`;
+        body.appendChild(tr);
+      });
+    } catch(e) {
+      if (e.message.includes('401')||e.message.includes('Invalid')) saLogout();
+    }
+  }
+
+  async function quickToggle(slug, active) {
+    try {
+      await apiFetch('PATCH',`/tenants/${slug}`,{is_active:active});
+      toast(active?'✅ Tenant activated':'🚫 Tenant deactivated', active?'success':'error');
+      loadTenants();
+    } catch(e) { toast(e.message,'error'); }
+  }
+
+  function copyLink(url) {
+    navigator.clipboard.writeText(url).then(()=>toast('📋 Login link copied!','info'));
+  }
+
+  /* ── New Tenant ── */
+  function openNewModal() { document.getElementById('newModalOverlay').classList.add('open'); }
+  function closeNewModal() {
+    document.getElementById('newModalOverlay').classList.remove('open');
+    document.getElementById('newErr').textContent='';
+    ['ntName','ntSlug','ntEmail','ntPassword','ntDbUrl'].forEach(id=>document.getElementById(id).value='');
+    delete document.getElementById('ntSlug').dataset.manualEdit;
+    resetBar('ntBar','ntLbl');
+  }
+  function autoSlug(val) {
+    const slugField = document.getElementById('ntSlug');
+    // Only auto-fill if user hasn't manually edited it
+    if (!slugField.dataset.manualEdit) {
+      slugField.value = val.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    }
+  }
+
+  async function createTenant() {
+    const err = document.getElementById('newErr'); err.textContent='';
+    const body = {
+      name:           document.getElementById('ntName').value.trim(),
+      slug:           document.getElementById('ntSlug').value.trim(),
+      admin_email:    document.getElementById('ntEmail').value.trim(),
+      admin_password: document.getElementById('ntPassword').value,
+      plan:           document.getElementById('ntPlan').value,
+      db_url:         document.getElementById('ntDbUrl').value.trim()||null,
+    };
+    // Show exactly which field is missing
+    if (!body.name)           { err.textContent='⚠️ Company Name is required'; return; }
+    if (!body.slug)           { err.textContent='⚠️ Slug is required'; return; }
+    if (!body.admin_email)    { err.textContent='⚠️ Admin Email is required'; return; }
+    if (!body.admin_password) { err.textContent='⚠️ Admin Password is required'; return; }
+    try {
+      await apiFetch('POST','/tenants',body);
+      closeNewModal(); toast('🎉 Tenant provisioned!','success'); loadTenants();
+    } catch(e) { err.textContent=e.message; }
+  }
+
+  /* ── Edit Tenant ── */
+  function openEditModal(t) {
+    _editSlug = t.slug;
+    document.getElementById('etName').value       = t.name       ||'';
+    document.getElementById('etSlug').value       = t.slug       ||'';
+    document.getElementById('etPlan').value       = t.plan       ||'starter';
+    document.getElementById('etAdminEmail').value = t.admin_email||'';
+    document.getElementById('etStatus').value     = t.is_active  ?'active':'inactive';
+    document.getElementById('etDbUrl').value      = '';
+    document.getElementById('etResetEmail').value = t.admin_email||'';
+    document.getElementById('etNewPw').value      = '';
+    document.getElementById('editErr').textContent = '';
+    document.getElementById('resetErr').textContent= '';
+    resetBar('etBar','etLbl');
+    document.getElementById('editModalOverlay').classList.add('open');
+  }
+  function closeEditModal() {
+    document.getElementById('editModalOverlay').classList.remove('open');
+    _editSlug=null;
+  }
+  async function saveTenantEdit() {
+    const err = document.getElementById('editErr'); err.textContent='';
+    const body = {
+      name:        document.getElementById('etName').value.trim(),
+      plan:        document.getElementById('etPlan').value,
+      admin_email: document.getElementById('etAdminEmail').value.trim(),
+      is_active:   document.getElementById('etStatus').value==='active',
+    };
+    const dbUrl = document.getElementById('etDbUrl').value.trim();
+    if (dbUrl) body.db_url = dbUrl;
+    try {
+      await apiFetch('PATCH',`/tenants/${_editSlug}`,body);
+      toast('✅ Tenant updated!','success'); loadTenants();
+    } catch(e) { err.textContent=e.message; }
+  }
+
+  /* ── Reset Password ── */
+  async function resetPassword() {
+    const err   = document.getElementById('resetErr'); err.textContent='';
+    const email = document.getElementById('etResetEmail').value.trim();
+    const pw    = document.getElementById('etNewPw').value;
+    if (!email)       { err.textContent='Enter the admin email'; return; }
+    if (!pw)          { err.textContent='Enter a new password'; return; }
+    if (pw.length<6)  { err.textContent='Password must be at least 6 characters'; return; }
+    try {
+      await apiFetch('POST',`/tenants/${_editSlug}/reset-password`,{admin_email:email,new_password:pw});
+      toast('🔑 Password reset successfully!','success');
+      document.getElementById('etNewPw').value='';
+      resetBar('etBar','etLbl');
+    } catch(e) { err.textContent=e.message; }
+  }
+
+  /* ── Password Strength ── */
+  function checkStrength(input,barId,lblId) {
+    const pw=input.value, bar=document.getElementById(barId), lbl=document.getElementById(lblId);
+    let s=0;
+    if(pw.length>=6)s++; if(pw.length>=10)s++;
+    if(/[A-Z]/.test(pw)&&/[a-z]/.test(pw))s++;
+    if(/[0-9]/.test(pw))s++; if(/[^A-Za-z0-9]/.test(pw))s++;
+    const lvls=[
+      {c:'#EF4444',l:'Weak',w:'20%'},{c:'#F97316',l:'Fair',w:'40%'},
+      {c:'#EAB308',l:'Moderate',w:'60%'},{c:'#22C55E',l:'Strong',w:'80%'},
+      {c:'#10B981',l:'Very Strong',w:'100%'}
+    ];
+    const lvl=lvls[Math.max(0,s-1)]||lvls[0];
+    bar.style.background=pw.length?lvl.c:'transparent';
+    bar.style.width=pw.length?lvl.w:'0';
+    lbl.textContent=pw.length?lvl.l:'';
+    lbl.style.color=lvl.c;
+  }
+  function resetBar(barId,lblId) {
+    const b=document.getElementById(barId),l=document.getElementById(lblId);
+    if(b){b.style.width='0';b.style.background='transparent';}
+    if(l) l.textContent='';
+  }
+
+  /* ── Toast ── */
+  function toast(msg,type='success') {
+    const el=document.getElementById('toast');
+    el.textContent=msg; el.className=`toast ${type} show`;
+    setTimeout(()=>el.classList.remove('show'),3500);
+  }
+
+  /* ── Escape HTML ── */
+  function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ── Init ── */
+  if(getToken()) showDashboard();
+  document.getElementById('saPassword').addEventListener('keydown',e=>{if(e.key==='Enter')saLogin();});
+</script>
+</body>
+</html>
